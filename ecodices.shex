@@ -1,0 +1,261 @@
+PREFIX : <http://example.org/ontology#>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skosmos: <https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
+
+#start = @:Manuscript
+
+:Manuscript {
+    a [crm:E31_Document] ;
+    rdfs:label xsd:string; #Title
+    crm:P1_is_identified_by xsd:string; #In te vullen volgens het volgende format: Huidige bewaarplaats, Naam van de collectie, signatuur
+    crm:P105_right_held_by xsd:string; #Format “Initiaal. Achternaam”, bv E. Mijnster. Naam toevoegen als er meerdere mensen aan gewerkt hebben.
+    crm:P67_refers_to @:ContentDescription; # Manuscript description, 
+    crm:P128i_is_carried_by @:PhysicalDescription?; # Physical description, 
+    crm:P3_has_note xsd:string; #Summary
+    crm:P108i_was_produced_by @:Origin?;
+    crm:P17i_motivated @:Provenance*;
+    crm:P16i_was_used_for @:Purchase*;
+    crm:P41i_was_classified_by @:Licence?;
+    crm:P67i_is_referred_to_by @:Bibliography*;
+}
+
+:ContentDescription{ # In accordance to Manuscript AI ontology
+    a [lrm:F3_Manifestation];
+    crm:P54_has_current_permanent_location @:ManuscriptLocation;
+    crm:P72_has_language [skosmos:language~]?;
+    lrm:R71_has_part @:Item*;
+    crm:P3_has_note xsd:string?; #Summary
+}
+
+:ManuscriptLocation {
+    a [crm:E53_Place];
+    bf:place [skosmos:settlement~];
+    bf:physicalLocation [skosmos:repository~]; 
+    bf:shelfMark xsd:string; #Shelfmark
+    rdfs:comment xsd:string?;#Former shelfmark
+}
+
+:Item { #corresponds to content/text unit
+    a [lrm:F3_Manifestation];
+    dc:title xsd:string; #Title of the item
+    dc:alternative xsd:string*; 
+    rdfs:seeAlso IRI*; 
+    crm:P43_has_dimension @:Locus{0, 2};
+    lrm:R16i_was_created_by @:Writing*;
+    crm:P94i_was_created_by @:Translation*;
+    crm:P2_has_type [skosmos:genre~]*; #Class
+    lrm:R77_accompanies_or_complements @:Colophon?;
+    crm:P3_has_note xsd:string?; #Note
+
+}
+
+:Writing {
+    a [lrm:F27_Work_Creation];
+    crm:P14_carried_out_by @:Person?; # Might be anonymous 
+    crm:P2_has_type ["Named in manuscript" "Attributed" "Anonymous"]?;
+    bf:status ["Accepted attribution" "Traditional attribution" "Pseudonyms" "Pseudonymous" "Dubious"]?;
+    bf:role ["Original scribe" "Later hand"]?;
+    crm:P3_has_note xsd:string?; #Note
+}
+
+:Translation {
+    a [crm:E65_Creation];
+    crm:P14_carried_out_by @:Person?; # Might be anonymous
+    bf:status ["Accepted attribution" "Traditional attribution" "Pseudonyms" "Dubious"]?;
+    crm:P2_has_type ["Named in manuscript" "Attributed" "Anonymous"]?;
+    bf:role ["Original scribe" "Later hand"]?;
+}
+
+:Colophon {
+    a [lrm:F12_Nomen];
+    crm:P43_has_dimension @:Locus{0, 2};
+    crm:P3_has_note xsd:string?; #Colophon text
+    crm:P94i_was_created_by @:ColophonCreation*;
+}
+
+:ColophonCreation {
+    a [crm:E65_Creation];
+    crm:P14_carried_out_by  @:Person?;
+    crm:P2_has_type ["Named in manuscript" "Attributed"]?;
+    bf:role ["Dedicatee" "Dedicator" "Scribe" "Owner" "Unknown"]?;
+}
+
+:Locus {
+    a [crm:E54_Dimension];
+    crm:P90_has_value xsd:string; #Value
+    rdfs:comment ["to" "from"]
+}
+
+:PhysicalDescription {
+    a [tex:TX1_Written_Text] ;
+    crm:P45_consists_of ([skosmos:object-description~] or xsd:string)?;
+    crm:P3_has_note xsd:string?; #additions: Toegevoegde tekst/non-tekstueel materiaal zoals glossen, marginalia, tekeningen, etcetera
+    rdfs:comment xsd:string?; #accMaterial: Toegevoegd materiaal zoals maculatuur, ingevoegde bladen, ingeplakte afbeeldingen, etcetera
+    crm:P190_has_symbolic_content xsd:string?; #Collation
+    tex:TXP4_has_segment @:Part+;
+    crm:P198i_is_held_or_supported_by @:BindingDescription?;
+}
+
+:Part {
+    a [tex:TX7_Written_Text_Segment];
+    crm:P1_is_identified_by xsd:string?; #shelfmarkPlusPageRange
+    crm:P39i_was_measured_by @:SupportDescription;
+    crm:P65_shows_visual_item @:HandNote;
+    crm:P130_shows_features_of @:MusicNotation?;
+    crm:P65_shows_visual_item @:Decoration?;
+    crm:P62_depicts @:Layout?;
+}
+
+:SupportDescription {
+    a [crm:E16_Measurement];
+    crm:P3_has_note xsd:string?; #Condition
+    rdfs:comment xsd:string?; #Foliation
+    crm:P39_measured @:Material;
+    crm:P40_observed_dimension (@:LeavesCount OR @:Dimensions)*
+}
+
+:Material {
+    a [crm:E18_Physical_Thing];
+    crm:P2_has_type [skosmos:material~]?;
+    crm:P3_has_note xsd:string?; #Note on material
+}
+
+:LeavesCount {
+    a [crm:E54_Dimension];
+    crm:P90_has_value xsd:string?; 
+    crm:P91_has_unit ["leavesCount" "pagesCount" "membranesCount"]?;
+}
+
+:Dimensions {
+    a [crm:E54_Dimension];
+    crm:P90_has_value xsd:string; 
+    crm:P91_has_unit ["mm"];
+    rdfs:label ["height" "width"];
+}
+
+:Layout {
+    a [tex:TX4_Writing_Field];
+    crm:P3_has_note xsd:string?; #Columns
+    rdfs:comment xsd:string?; #Written lines
+    crm:P40_observed_dimension  @:Dimensions*;
+}
+
+:HandNote {
+    a [crm:E34_Inscription];
+    crm:P2_has_type [skosmos:hand~]?;
+    crm:P3_has_note xsd:string?; 
+    crm:P43_has_dimension @:Locus?;
+    crm:P105_right_held_by @:Person*;  
+}
+
+:MusicNotation {
+    a [crm:E29_Design_or_Procedure];
+    crm:P2_has_type [skosmos:music-notation~]?;
+    crm:P3_has_note xsd:string?; 
+}
+
+:Decoration {
+    a [crm:E36_Visual_Item];
+    crm:P3_has_note xsd:string?; #Een samenvatting van de decoratie-elementen in beknopte tekst.
+    crm:P106_is_composed_of @:DecorativeElement*;
+    crm:P94i_was_created_by @:Embellishment*;
+}
+
+:DecorativeElement {
+    a [crm:E36_Visual_Item];
+    crm:P2_has_type [skosmos:decoration~]?;
+    crm:P3_has_note xsd:string?; #Locus
+    crm:P43_has_dimension @:Locus*;
+}
+
+:Embellishment {
+    a [crm:E65_Creation];
+    bf:role ["Illuminator" "Penwork decorator" "Unkown"]?;
+    crm:P14_carried_out_by @:Person;  
+    crm:P2_has_type ["Named in manuscript" "Attributed"]?;
+}
+
+:BindingDescription {
+    a [crm:E22_Human-Made_Object];
+    crm:P3_has_note xsd:string?; #binding description
+    crm:P94i_was_created_by @:Binding*;
+}
+
+:Binding {
+    a [crm:E65_Creation];
+    bf:role ["Conservator" "Unknown" "Binder"];
+    crm:P14_carried_out_by  @:Person?;
+    crm:P183i_starts_after_the_end_of xsd:string?;
+    crm:P183_ends_before_the_start_of xsd:string?;
+    crm:P4_has_time-span xsd:string?;
+}
+
+:Origin {
+    a [crm:E12_Production];
+    crm:P9_consists_of @:OriginPart+;
+}
+
+:OriginPart {
+    a [crm:E12_Production];
+    crm:P7_took_place_at @:Location;
+    crm:P4_has_time-span xsd:string?;
+    crm:P183i_starts_after_the_end_of xsd:string?;
+    crm:P183_ends_before_the_start_of xsd:string?;
+    crm:P3_has_note xsd:string?;
+    #refernce to the part whose origin this documents?
+}
+
+:Provenance {
+    a [crm:E10_Transfer_of_Custody];
+    rdfs:label xsd:string?; 
+    rdfs:seeAlso IRI*;
+    crm:P3_has_note xsd:string?; 
+    crm:P29_custody_received_by (@:Actor OR @:Person)*;
+    crm:P2_has_type ["Former owner" "Annotator" "Auctioneer" "Unknown"]?;
+}
+
+:Purchase {
+    a [crm:E8_Acquisition];
+    rdfs:seeAlso IRI*;
+    crm:P3_has_note xsd:string?;
+    crm:P22_transferred_title_to (@:Actor OR @:Person)*;
+    crm:P2_has_type ["Former owner" "Annotator" "Auctioneer" "Unknown"]?;
+}
+
+:Licence {
+    a [crm:E17_Type_Assignment];
+    rdfs:label xsd:string?; 
+    rdfs:seeAlso IRI?;
+    crm:P2_has_type ["Free" "Licence CC-BY-4.0" "other"];
+}
+
+:Bibliography {
+    a [crm:E73_Information_Object];
+    crm:P102_has_title xsd:string?;
+    rdfs:isDefinedBy IRI*;
+    rdfs:seeAlso IRI*; 
+    crm:P3_has_note xsd:string?; #page range
+}
+
+:Entity {
+    rdfs:label xsd:string*;
+    rdfs:seeAlso IRI*;
+}
+
+:Person EXTENDS @:Entity {
+    a [crm:E21_Person crm:E39_Actor]*; #Trick to share the same node in the provenance and people datasets
+}
+
+:Location EXTENDS @:Entity {
+    a [crm:E53_Place];
+}
+
+:Actor EXTENDS @:Entity {
+    a [crm:E39_Actor];
+}
