@@ -1,14 +1,17 @@
 import xml.etree.ElementTree as ET
+import os
+import logging
+import config
 
 from rdflib import Graph
+from io import StringIO
 from model.manuscript import Manuscript 
-import os
-import csv
-import logging
-
 from model.entities import Entities
-from model.skosmos import Skosmos
 from namespaces import NAMESPACES
+from pyrudof import Rudof, RudofConfig, ShExFormat, RDFFormat, ResultShexValidationFormat
+from rdflib.contrib.graphdb.client import GraphDBClient
+
+RDF_DIRECTORY = "rdf"
 
 def load_files(directory: str) -> dict:
     files = {}
@@ -28,29 +31,58 @@ def serialize_entities() -> None:
     bind_namespaces(g)
     for location in set(entities.locations.values()):
         location.generate_rdf(g)
-    g.serialize(destination="rdf/locations.ttl", format="turtle")
+    g.serialize(destination=f"{RDF_DIRECTORY}/locations.ttl", format="turtle")
 
     g = Graph()
     bind_namespaces(g)
     for person in set(entities.people.values()):
         person.generate_rdf(g)
-    g.serialize(destination="rdf/people.ttl", format="turtle")
+    g.serialize(destination=f"{RDF_DIRECTORY}/people.ttl", format="turtle")
 
     g = Graph()
     bind_namespaces(g)
     for actor in set(entities.provenance.values()):
         actor.generate_rdf(g)
-    g.serialize(destination="rdf/provenance.ttl", format="turtle")
+    g.serialize(destination=f"{RDF_DIRECTORY}/provenance.ttl", format="turtle")
 
 def bind_namespaces(graph: Graph) -> None:
     for prefix, namespace in NAMESPACES.items():
         graph.bind(prefix, namespace)
 
+def validate_rdf() -> str:
+    rudof = Rudof(RudofConfig())
+    rudof.read_shex('ecodices.shex', format=ShExFormat.ShExC)
+
+    for filename in os.listdir(RDF_DIRECTORY):
+        if filename.endswith(".ttl"):
+            filepath = os.path.join(RDF_DIRECTORY, filename)
+            rudof.read_data(filepath, format=RDFFormat.Turtle, merge=True)
+    rudof.read_shapemap('ecodices.sm')
+        
+    rudof.validate_shex()
+    return rudof.serialize_shex_validation_results(format=ResultShexValidationFormat.Csv)
+    
+def load_into_triple_store() -> None:
+    #TODO
+    g = Graph()
+    for filename in os.listdir(RDF_DIRECTORY):
+        if filename.endswith(".ttl"):
+            filepath = os.path.join(RDF_DIRECTORY, filename)
+            g.parse(filepath, format="turtle")
+    
+    with GraphDBClient(config.graphdb_server) as client:
+        user = client.login(config.graphdb_user, config.graphdb_password)
+        token = user.token
+    with GraphDBClient(config.graphdb_server, auth=token) as token_client:
+        repository = token_client.repositories.get("ecodicesNL")
+        repository.delete()
+        for prefix, namespace in NAMESPACES.items():
+            repository.namespaces.set(prefix, namespace)
+        repository.upload(g)
 
 def main():
     logging.basicConfig(level=logging.INFO)
     directory = "ecodices-files"
-    skosmos = Skosmos()
     files = load_files(directory)
     for filename, file in files.items():
         try:
@@ -58,12 +90,24 @@ def main():
             graph = Graph()
             bind_namespaces(graph)
             doc.generate_rdf(graph)
-            graph.serialize(destination=f"rdf/{filename}.ttl", format="turtle")
+            graph.serialize(destination=f"{RDF_DIRECTORY}/{filename}.ttl", format="turtle")
         except Exception as e:
             logging.exception("Error processing %s", filename)
     
     serialize_entities()
 
     logging.info(f"Loaded {len(files)} XML files from {directory}")
+    results = validate_rdf()
+    failed_results = [line for line in results.splitlines() if 'FAIL' in line]
+    if len(failed_results) > 0:
+        logging.error("RDF validation failed. Please check the output.csv file for details.")
+        with open("output.csv", "w") as f:
+            f.write("node,shape,status,details\n")
+            for failed_result in failed_results:
+                f.write(failed_result + "\n")
+    else:
+        logging.info("RDF validation passed.")
+        logging.info("Loading knowledge graph into triple store...")
+        load_into_triple_store()
 
 if __name__ == "__main__": main()

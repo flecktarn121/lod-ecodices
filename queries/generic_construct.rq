@@ -1,0 +1,11 @@
+PREFIX ecodices: <https://db.ecodices.nl/detail/>
+
+
+CONSTRUCT {
+  ?s ?p ?o .
+}
+WHERE {
+  BIND(ecodices:1 AS ?manuscript)
+  ?manuscript (!<urn:sparql:none>)* ?s .
+  ?s ?p ?o .
+}
