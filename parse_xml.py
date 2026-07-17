@@ -1,3 +1,5 @@
+from asyncio import graph
+from venv import logger
 import xml.etree.ElementTree as ET
 import os
 import logging
@@ -63,7 +65,6 @@ def validate_rdf() -> str:
     return rudof.serialize_shex_validation_results(format=ResultShexValidationFormat.Csv)
     
 def load_into_triple_store() -> None:
-    #TODO
     g = Graph()
     for filename in os.listdir(RDF_DIRECTORY):
         if filename.endswith(".ttl"):
@@ -73,12 +74,24 @@ def load_into_triple_store() -> None:
     with GraphDBClient(config.graphdb_server) as client:
         user = client.login(config.graphdb_user, config.graphdb_password)
         token = user.token
+
     with GraphDBClient(config.graphdb_server, auth=token) as token_client:
-        repository = token_client.repositories.get("ecodicesNL")
-        repository.delete()
-        for prefix, namespace in NAMESPACES.items():
-            repository.namespaces.set(prefix, namespace)
-        repository.upload(g)
+        repository = token_client.repositories.get(config.graphdb_repository)
+        with repository.transaction() as tx:
+            try:
+                #Trick to delete all data with transactions
+                previous_data = tx.get()
+                tx.delete(previous_data)
+                for prefix, namespace in NAMESPACES.items():
+                    tx.repo.namespaces.set(prefix, namespace)
+                tx.upload(g)
+            except Exception:
+                logger.exception("Failed to update repository, rolling back transaction")
+                tx.rollback()
+                raise
+            else:
+                tx.commit()
+                logger.info("Repository updated successfully")
 
 def main():
     logging.basicConfig(level=logging.INFO)

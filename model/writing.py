@@ -37,10 +37,10 @@ class Writing(ManuscriptElement):
         g.add((writing_node, RDF.type, node_type))
 
         if self.author_status:
-            g.add((writing_node, URIRef(base=NAMESPACES["crm"], value="P2_has_type"), Literal(self.author_status, datatype=XSD.string)))
+            g.add((writing_node, URIRef(base=NAMESPACES["bf"], value="status"), Literal(self.author_status, datatype=XSD.string)))
         
         if self.author_qualification:
-            g.add((writing_node, URIRef(base=NAMESPACES["bf"], value="status"), Literal(self.author_qualification, datatype=XSD.string)))
+            g.add((writing_node, URIRef(base=NAMESPACES["crm"], value="P2_has_type"), Literal(self.author_qualification, datatype=XSD.string)))
 
         if self.author_context:
             g.add((writing_node, URIRef(base=NAMESPACES["bf"], value="role"), Literal(self.author_context, datatype=XSD.string)))

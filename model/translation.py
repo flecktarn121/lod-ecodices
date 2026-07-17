@@ -35,10 +35,10 @@ class Translation(ManuscriptElement):
         g.add((translation_node, RDF.type, node_type))
 
         if self.translator_status:
-            g.add((translation_node, URIRef(base=NAMESPACES["crm"], value="P2_has_type"), Literal(self.translator_status, datatype=XSD.string)))
+            g.add((translation_node, URIRef(base=NAMESPACES["bf"], value="status"), Literal(self.translator_status, datatype=XSD.string)))
         
         if self.translator_qualification:
-            g.add((translation_node, URIRef(base=NAMESPACES["bf"], value="status"), Literal(self.translator_qualification, datatype=XSD.string)))
+            g.add((translation_node, URIRef(base=NAMESPACES["crm"], value="P2_has_type"), Literal(self.translator_qualification, datatype=XSD.string)))
 
         if self.translator_context:
             g.add((translation_node, URIRef(base=NAMESPACES["bf"], value="role"), Literal(self.translator_context, datatype=XSD.string)))

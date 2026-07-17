@@ -58,8 +58,8 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 :Writing {
     a [lrm:F27_Work_Creation];
     crm:P14_carried_out_by @:Person?; # Might be anonymous 
-    crm:P2_has_type ["Named in manuscript" "Attributed" "Anonymous"]?;
-    bf:status ["Accepted attribution" "Traditional attribution" "Pseudonyms" "Pseudonymous" "Dubious"]?;
+    bf:status ["Named in manuscript" "Attributed" "Anonymous"]?;
+    crm:P2_has_type ["Accepted attribution" "Traditional attribution" "Pseudonyms" "Pseudonymous" "Dubious"]?;
     bf:role ["Original scribe" "Later hand"]?;
     crm:P3_has_note xsd:string?; #Note
 }
@@ -67,8 +67,8 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 :Translation {
     a [crm:E65_Creation];
     crm:P14_carried_out_by @:Person?; # Might be anonymous
-    bf:status ["Accepted attribution" "Traditional attribution" "Pseudonyms" "Dubious"]?;
-    crm:P2_has_type ["Named in manuscript" "Attributed" "Anonymous"]?;
+    crm:P2_has_type ["Accepted attribution" "Traditional attribution" "Pseudonyms" "Dubious"]?;
+    bf:status ["Named in manuscript" "Attributed" "Anonymous"]?;
     bf:role ["Original scribe" "Later hand"]?;
 }
 
