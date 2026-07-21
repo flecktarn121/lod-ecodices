@@ -1,4 +1,4 @@
-PREFIX ecodices: <https://db.ecodices.nl/detail/>
+PREFIX ecodices: <https://ecodices.nl/manuscripts/>
 
 
 CONSTRUCT {

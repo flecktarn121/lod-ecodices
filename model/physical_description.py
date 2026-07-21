@@ -27,7 +27,7 @@ class PhysicalDescription(ManuscriptElement):
 
         counter = 1
         for part in physical_description.findall(".//cmdp:Part", namespaces=NAMESPACES):
-            part_id = f"{self.identifier}-part{counter}"
+            part_id = f"{self.identifier}{counter}"
             self.parts.append(Part(part_id, part, self.rdf_graph))
             counter += 1
 

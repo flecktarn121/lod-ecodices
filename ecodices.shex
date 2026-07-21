@@ -58,6 +58,7 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 :Writing {
     a [lrm:F27_Work_Creation];
     crm:P14_carried_out_by @:Person?; # Might be anonymous 
+    crm:P1_is_identified_by xsd:string?; #Name present in this manuscript
     bf:status ["Named in manuscript" "Attributed" "Anonymous"]?;
     crm:P2_has_type ["Accepted attribution" "Traditional attribution" "Pseudonyms" "Pseudonymous" "Dubious"]?;
     bf:role ["Original scribe" "Later hand"]?;
@@ -67,6 +68,7 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 :Translation {
     a [crm:E65_Creation];
     crm:P14_carried_out_by @:Person?; # Might be anonymous
+    crm:P1_is_identified_by xsd:string?; #Name present in this manuscript
     crm:P2_has_type ["Accepted attribution" "Traditional attribution" "Pseudonyms" "Dubious"]?;
     bf:status ["Named in manuscript" "Attributed" "Anonymous"]?;
     bf:role ["Original scribe" "Later hand"]?;
@@ -176,9 +178,10 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 
 :Embellishment {
     a [crm:E65_Creation];
-    bf:role ["Illuminator" "Penwork decorator" "Unkown"]?;
+    crm:P2_has_type ["Illuminator" "Penwork decorator" "Unkown"]?;
     crm:P14_carried_out_by @:Person;  
-    crm:P2_has_type ["Named in manuscript" "Attributed"]?;
+    crm:P1_is_identified_by xsd:string?; #Name present in this manuscript
+    bf:status ["Named in manuscript" "Attributed"]?;
 }
 
 :BindingDescription {
@@ -191,6 +194,7 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
     a [crm:E65_Creation];
     bf:role ["Conservator" "Unknown" "Binder"];
     crm:P14_carried_out_by  @:Person?;
+    crm:P1_is_identified_by xsd:string?; #Name present in this manuscript
     crm:P183i_starts_after_the_end_of xsd:string?;
     crm:P183_ends_before_the_start_of xsd:string?;
     crm:P4_has_time-span xsd:string?;

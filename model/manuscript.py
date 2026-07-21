@@ -41,29 +41,29 @@ class Manuscript:
         msDescription = root.find(".//cmdp:ManuscriptDescription", NAMESPACES)
         msIdentifier = root.find(".//cmdp:MsIdentifier", NAMESPACES)
         physicalDescription = root.find(".//cmdp:PhysDesc", NAMESPACES)
-        self.manuscript_description = ManuscriptDescription(self.id, msDescription, msIdentifier, self.rdf_graph)
+        self.manuscript_description = ManuscriptDescription(f'{self.id}#ManuscriptDescription', msDescription, msIdentifier, self.rdf_graph)
 
         if physicalDescription is not None:
-            self.physical_description = PhysicalDescription(f'{self.id}-PhysDesc', physicalDescription, self.rdf_graph)
+            self.physical_description = PhysicalDescription(f'{self.id}#PhysDesc', physicalDescription, self.rdf_graph)
 
         origin = root.find(".//cmdp:Origin", NAMESPACES)
         if origin is not None:
-            self.origin = Origin(f'{self.id}-Origin', origin, self.rdf_graph)
+            self.origin = Origin(f'{self.id}#Origin', origin, self.rdf_graph)
         
         provenance = root.find(".//cmdp:Provenance", NAMESPACES)
         if provenance is not None:
-            self.provenance = Provenance(f'{self.id}-Provenance', provenance, self.rdf_graph)
+            self.provenance = Provenance(f'{self.id}#Provenance', provenance, self.rdf_graph)
 
         acquisition = root.find(".//cmdp:Acquisition", NAMESPACES)
         if acquisition is not None:
-            self.acquisition = Acquisition(f'{self.id}-Acquisition', acquisition, self.rdf_graph)
+            self.acquisition = Acquisition(f'{self.id}#Acquisition', acquisition, self.rdf_graph)
 
         licence = root.find(".//cmdp:Availability", NAMESPACES)
         if licence is not None:
-            self.licence = Licence(f'{self.id}-Licence', licence, self.rdf_graph)
+            self.licence = Licence(f'{self.id}#Licence', licence, self.rdf_graph)
 
         for entry in root.findall(".//cmdp:Bibliography", NAMESPACES):
-            self.bibliography.append(Bibliography(f'{self.id}-Bibliography{len(self.bibliography)+1}', entry, self.rdf_graph))
+            self.bibliography.append(Bibliography(f'{self.id}#Bibliography{len(self.bibliography)+1}', entry, self.rdf_graph))
 
     def generate_rdf(self, g: Graph) -> Graph:
         document = URIRef(self.id)

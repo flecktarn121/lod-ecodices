@@ -9,6 +9,7 @@ class Translation(ManuscriptElement):
     def __init__(self, id: str, root: ET.Element=None, graph: Graph=None) -> None:
         super(Translation, self).__init__(f'{id}', graph)
         self.translator: Author = None
+        self.translator_name = ""
         self.translator_status = ""
         self.translator_qualification= ""
         self.translator_context= ""
@@ -16,9 +17,10 @@ class Translation(ManuscriptElement):
         self.processTranslation(root)
     
     def processTranslation(self, translation: ET.ElementTree) -> None:
-        self.translator_status = translation.findtext("cmdp:authorStatus", namespaces=NAMESPACES)
+        self.translator_name = translation.findtext("cmdp:translator", namespaces=NAMESPACES)
+        self.translator_status = translation.findtext("cmdp:translatorStatus", namespaces=NAMESPACES)
         self.translator_qualification = translation.findtext("cmdp:authorQualification", namespaces=NAMESPACES)
-        self.translator_context = translation.findtext("cmdp:authorContext", namespaces=NAMESPACES)
+        self.translator_context = translation.findtext("cmdp:scribalContext", namespaces=NAMESPACES)
         
         if self.translator_status and 'anonymous' in self.translator_status.lower():
             return
@@ -33,6 +35,9 @@ class Translation(ManuscriptElement):
         translation_node = URIRef(f"{self.identifier}")
         node_type = URIRef(base=NAMESPACES["crm"], value="E65_Creation")
         g.add((translation_node, RDF.type, node_type))
+
+        if self.translator_name:
+            g.add((translation_node, URIRef(base=NAMESPACES["crm"], value="P1_is_identified_by"), Literal(self.translator_name, datatype=XSD.string)))
 
         if self.translator_status:
             g.add((translation_node, URIRef(base=NAMESPACES["bf"], value="status"), Literal(self.translator_status, datatype=XSD.string)))

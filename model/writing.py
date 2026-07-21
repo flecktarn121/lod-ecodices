@@ -9,6 +9,7 @@ class Writing(ManuscriptElement):
     def __init__(self, id: str, root: ET.Element=None, graph: Graph=None) -> None:
         super(Writing, self).__init__(f'{id}', graph)
         self.author: Author = None
+        self.author_name = ""
         self.author_status = ""
         self.author_qualification= ""
         self.author_context= ""
@@ -17,9 +18,10 @@ class Writing(ManuscriptElement):
         self.processWriting(root)
     
     def processWriting(self, writing: ET.ElementTree) -> None:
+        self.author_name = writing.findtext("cmdp:author", namespaces=NAMESPACES)
         self.author_status = writing.findtext("cmdp:authorStatus", namespaces=NAMESPACES)
         self.author_qualification = writing.findtext("cmdp:authorQualification", namespaces=NAMESPACES)
-        self.author_context = writing.findtext("cmdp:authorContext", namespaces=NAMESPACES)
+        self.author_context = writing.findtext("cmdp:scribalContext", namespaces=NAMESPACES)
         self.note = writing.findtext("cmdp:note", namespaces=NAMESPACES)
 
         if self.author_status and 'anonymous' in self.author_status.lower():
@@ -35,6 +37,9 @@ class Writing(ManuscriptElement):
         writing_node = URIRef(f"{self.identifier}")
         node_type = URIRef(base=NAMESPACES["lrm"], value="F27_Work_Creation")
         g.add((writing_node, RDF.type, node_type))
+
+        if self.author_name:
+            g.add((writing_node, URIRef(base=NAMESPACES["crm"], value="P1_is_identified_by"), Literal(self.author_name, datatype=XSD.string)))
 
         if self.author_status:
             g.add((writing_node, URIRef(base=NAMESPACES["bf"], value="status"), Literal(self.author_status, datatype=XSD.string)))

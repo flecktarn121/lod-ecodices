@@ -9,6 +9,7 @@ from .element import ManuscriptElement
 class Binding(ManuscriptElement):
     def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
         super().__init__(id, graph)
+        self.person_name = ""
         self.person_type = ""
         self.author: Author = None
         self.not_before = ""
@@ -18,6 +19,7 @@ class Binding(ManuscriptElement):
         self.process_binding_description(element)
 
     def process_binding_description(self, binding_description: ET.Element) -> None:
+        self.person_name = binding_description.findtext(".//cmdp:name", namespaces=NAMESPACES) or ""
         self.person_type = binding_description.findtext(".//cmdp:personType", namespaces=NAMESPACES) or ""
         self.not_before = binding_description.findtext(".//cmdp:notBefore", namespaces=NAMESPACES) or ""
         self.not_after = binding_description.findtext(".//cmdp:notAfter", namespaces=NAMESPACES) or ""
@@ -35,6 +37,10 @@ class Binding(ManuscriptElement):
         binding_node = URIRef(f"{self.identifier}")
         node_type = URIRef(base=NAMESPACES["crm"], value="E65_Creation")
         g.add((binding_node, RDF.type, node_type))
+
+        if self.person_name:
+            is_identified_by = URIRef(base=NAMESPACES["crm"], value="P1_is_identified_by")
+            g.add((binding_node, is_identified_by, Literal(self.person_name, datatype=XSD.string)))
 
         if self.person_type:
             has_type = URIRef(base=NAMESPACES["bf"], value="role")

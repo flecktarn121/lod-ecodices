@@ -36,7 +36,7 @@ class ManuscriptDescription:
     def generate_rdf(self, g: Graph) -> URIRef:
         if self.rdf_graph is None: self.rdf_graph = Graph(base=NAMESPACES["ecodices"])
 
-        manuscript = URIRef(self.id + "ManuscriptDescription")
+        manuscript = URIRef(self.id)
         node_type = URIRef(base=NAMESPACES["lrm"], value="F3_Manifestation")
         g.add((manuscript, RDF.type, node_type))
 

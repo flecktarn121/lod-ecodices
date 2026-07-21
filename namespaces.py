@@ -2,7 +2,7 @@ NAMESPACES = {
     # The XML files use the prefix `cmd` for the base CMD namespace
     "cmd": "http://www.clarin.eu/cmd/1",
     "cmdp": "http://www.clarin.eu/cmd/1/profiles/clarin.eu:cr1:p_1744616237097",
-    "ecodices": "https://db.ecodices.nl/detail/",
+    "ecodices": "https://ecodices.nl/manuscripts/",
     "crm": "http://www.cidoc-crm.org/cidoc-crm/",
     "lrm": "http://iflastandards.info/ns/lrm/lrmoo/",
     "bf": "http://id.loc.gov/ontologies/bibframe/",

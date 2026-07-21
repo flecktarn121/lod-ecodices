@@ -10,12 +10,14 @@ class Embellishment(ManuscriptElement):
     def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
         super().__init__(id, graph)
         self.author: Author = None
+        self.author_name = ""
         self.author_type = ""
         self.author_status = ""
 
         self.process_embellishment(element)
     
     def process_embellishment(self, embellishment: ET.Element = None) -> None:
+        self.author_name = embellishment.findtext(".//cmdp:name", namespaces=NAMESPACES) or ""
         self.author_type = embellishment.findtext(".//cmdp:personType", namespaces=NAMESPACES) or ""
         self.author_status = embellishment.findtext(".//cmdp:personStatus", namespaces=NAMESPACES) or ""
         
@@ -30,13 +32,18 @@ class Embellishment(ManuscriptElement):
         g.add((embellishment_node, RDF.type, URIRef(base=NAMESPACES["crm"], value="E65_Creation")))
 
         if self.author_type:
-            has_type = URIRef(base=NAMESPACES["bf"], value="role")
+            has_type = URIRef(base=NAMESPACES["crm"], value="P2_has_type")
+            
             g.add((embellishment_node, has_type, Literal(self.author_type, datatype=XSD.string)))
 
         if self.author_status:
-            has_status = URIRef(base=NAMESPACES["crm"], value="P2_has_type")
+            has_status = URIRef(base=NAMESPACES["bf"], value="status")
             g.add((embellishment_node, has_status, Literal(self.author_status, datatype=XSD.string)))
-        
+
+        if self.author_name:
+            is_identified_by = URIRef(base=NAMESPACES["crm"], value="P1_is_identified_by")
+            g.add((embellishment_node, is_identified_by, Literal(self.author_name, datatype=XSD.string)))
+
         if self.author:
             author_uri = URIRef(self.author.identifier)
             g.add((embellishment_node, URIRef(base=NAMESPACES["crm"], value="P14_carried_out_by"), author_uri))
