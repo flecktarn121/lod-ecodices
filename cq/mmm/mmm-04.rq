@@ -1,0 +1,25 @@
+
+PREFIX : <http://example.org/ontology#>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skosmos: <https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
+PREFIX viaf: <http://viaf.org/viaf/>
+
+SELECT ?actorLabel ?actorId (COUNT(DISTINCT ?manuscript) AS ?count)
+
+WHERE {
+    ?manuscript crm:P67_refers_to / lrm:R71_has_part / lrm:R16i_was_created_by / crm:P14_carried_out_by ?author.
+    ?author rdfs:seeAlso viaf:66806872. #Augustine of Hippo
+    ?manuscript 
+        crm:P17i_motivated / crm:P29_custody_received_by ?actor.
+    ?actor rdfs:label ?actorLabel;
+        rdfs:seeAlso ?actorId.
+
+}
+
+GROUP BY ?actorLabel ?actorId

@@ -1,0 +1,26 @@
+PREFIX : <http://example.org/ontology#>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skosmos: <https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
+
+SELECT (COUNT(DISTINCT ?manuscript) AS ?count)
+#SELECT ?manuscript ?title ?placeLabel ?placeId
+
+WHERE {
+    ?manuscript rdfs:label ?title.
+    ?manuscript crm:P67_refers_to / crm:P72_has_language ?language.
+    ?manuscript crm:P128i_is_carried_by / tex:TXP4_has_segment / crm:P65_shows_visual_item / crm:P2_has_type ?handNote.
+    ?manuscript crm:P108i_was_produced_by / crm:P9_consists_of / crm:P7_took_place_at / rdfs:seeAlso ?placeId.
+    ?manuscript crm:P108i_was_produced_by / crm:P9_consists_of / crm:P7_took_place_at / rdfs:label ?placeLabel.
+    FILTER(CONTAINS(LCASE(STR(?language)), "latin"))
+    FILTER(CONTAINS(LCASE(STR(?handNote)), "gothictextualis"))
+    FILTER(CONTAINS(UCASE(STR(?placeId)), "Q476033")) #low countries
+
+    #TODO: the rest of the questions required LOD
+
+}

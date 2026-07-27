@@ -93,7 +93,7 @@ class Entities(metaclass=SingletonMeta):
                 name = row['Persoonsnaam (auteur)']
                 uri_viaf = row['URI-VIAF'] if 'URI-VIAF' in row else None
                 uri_wiki = row['URI-WIKI'] if 'URI-WIKI' in row else None
-                person = Author(self._build_entity_uri(name))
+                person = Author(self._build_entity_uri(name, base=NAMESPACES["persons"]))
                 person.name = name
                 person.is_lod = True
                 if uri_viaf:

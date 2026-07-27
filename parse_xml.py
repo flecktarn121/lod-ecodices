@@ -13,7 +13,6 @@ from namespaces import NAMESPACES
 from pyrudof import Rudof, RudofConfig, ShExFormat, RDFFormat, ResultShexValidationFormat
 from rdflib.contrib.graphdb.client import GraphDBClient
 
-RDF_DIRECTORY = "rdf"
 
 def load_files(directory: str) -> dict:
     files = {}
@@ -33,19 +32,19 @@ def serialize_entities() -> None:
     bind_namespaces(g)
     for location in set(entities.locations.values()):
         location.generate_rdf(g)
-    g.serialize(destination=f"{RDF_DIRECTORY}/locations.ttl", format="turtle")
+    g.serialize(destination=f"{config.RDF_DIRECTORY}/locations.ttl", format="turtle")
 
     g = Graph()
     bind_namespaces(g)
     for person in set(entities.people.values()):
         person.generate_rdf(g)
-    g.serialize(destination=f"{RDF_DIRECTORY}/people.ttl", format="turtle")
+    g.serialize(destination=f"{config.RDF_DIRECTORY}/people.ttl", format="turtle")
 
     g = Graph()
     bind_namespaces(g)
     for actor in set(entities.provenance.values()):
         actor.generate_rdf(g)
-    g.serialize(destination=f"{RDF_DIRECTORY}/provenance.ttl", format="turtle")
+    g.serialize(destination=f"{config.RDF_DIRECTORY}/provenance.ttl", format="turtle")
 
 def bind_namespaces(graph: Graph) -> None:
     for prefix, namespace in NAMESPACES.items():
@@ -55,9 +54,9 @@ def validate_rdf() -> str:
     rudof = Rudof(RudofConfig())
     rudof.read_shex('ecodices.shex', format=ShExFormat.ShExC)
 
-    for filename in os.listdir(RDF_DIRECTORY):
+    for filename in os.listdir(config.RDF_DIRECTORY):
         if filename.endswith(".ttl"):
-            filepath = os.path.join(RDF_DIRECTORY, filename)
+            filepath = os.path.join(config.RDF_DIRECTORY, filename)
             rudof.read_data(filepath, format=RDFFormat.Turtle, merge=True)
     rudof.read_shapemap('ecodices.sm')
         
@@ -66,11 +65,21 @@ def validate_rdf() -> str:
     
 def load_into_triple_store() -> None:
     g = Graph()
-    for filename in os.listdir(RDF_DIRECTORY):
+    for filename in os.listdir(config.RDF_DIRECTORY):
         if filename.endswith(".ttl"):
-            filepath = os.path.join(RDF_DIRECTORY, filename)
+            filepath = os.path.join(config.RDF_DIRECTORY, filename)
             g.parse(filepath, format="turtle")
-    
+
+    for filename in os.listdir(config.ONTOLOGY_DIRECTORY):
+        if filename.endswith(".xml"):
+            filepath = os.path.join(config.ONTOLOGY_DIRECTORY, filename)
+            g.parse(filepath, format="xml")
+
+    for filename in os.listdir(config.SKOSMOS_DIRECTORY):
+        if filename.endswith(".ttl"):
+            filepath = os.path.join(config.SKOSMOS_DIRECTORY, filename)
+            g.parse(filepath, format="turtle")
+
     with GraphDBClient(config.graphdb_server) as client:
         user = client.login(config.graphdb_user, config.graphdb_password)
         token = user.token
@@ -103,7 +112,7 @@ def main():
             graph = Graph()
             bind_namespaces(graph)
             doc.generate_rdf(graph)
-            graph.serialize(destination=f"{RDF_DIRECTORY}/{filename}.ttl", format="turtle")
+            graph.serialize(destination=f"{config.RDF_DIRECTORY}/{filename}.ttl", format="turtle")
         except Exception as e:
             logging.exception("Error processing %s", filename)
     

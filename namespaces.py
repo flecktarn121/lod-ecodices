@@ -3,6 +3,7 @@ NAMESPACES = {
     "cmd": "http://www.clarin.eu/cmd/1",
     "cmdp": "http://www.clarin.eu/cmd/1/profiles/clarin.eu:cr1:p_1744616237097",
     "ecodices": "https://ecodices.nl/manuscripts/",
+    "persons": "https://ecodices.nl/persons/",
     "crm": "http://www.cidoc-crm.org/cidoc-crm/",
     "lrm": "http://iflastandards.info/ns/lrm/lrmoo/",
     "bf": "http://id.loc.gov/ontologies/bibframe/",

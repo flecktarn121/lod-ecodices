@@ -1,0 +1,17 @@
+PREFIX : <http://example.org/ontology#>
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skosmos: <https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
+
+SELECT (COUNT(DISTINCT ?manuscript) AS ?count)
+
+WHERE {
+    ?manuscript crm:P108i_was_produced_by / crm:P9_consists_of ?originPart.
+    ?originPart crm:P183i_starts_after_the_end_of ?notBefore.
+    FILTER(xsd:integer(?notBefore) > 1300)
+}
