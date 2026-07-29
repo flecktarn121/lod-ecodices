@@ -1,36 +1,27 @@
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
-PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
-PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX skosmos: <https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/>
-PREFIX dc: <http://purl.org/dc/elements/1.1/>
-PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
-PREFIX wd: <http://www.wikidata.org/entity/>
-PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
 
-SELECT ?manuscript ?title ?actorLabel ?actorId
+
+SELECT DISTINCT ?actorLabel ?actorId ?mmmActor ?dsActor
 
 WHERE {
-    ?manuscript crm:P67_refers_to / lrm:R71_has_part / lrm:R16i_was_created_by / crm:P14_carried_out_by ?author.
-    ?author rdfs:label ?authorLabel;
-        rdfs:seeAlso ?authorId.
+    ?actor a crm:E21_Person;
+        rdfs:label ?actorLabel;
+        rdfs:seeAlso ?actorId.
 
-    FILTER EXISTS {
-        SERVICE <https://query.wikidata.org/sparql> {
-            {
-                FILTER(REGEX(?actorIdStr, "^https?://(www\\.)?wikidata\\.org/entity/"))
-                BIND(IRI(REPLACE(?actorIdStr, "^https?://www\\.wikidata\\.org/entity/", "http://www.wikidata.org/entity/")) AS ?wikidataActor)
-                ?wikidataActor wdt:P27 wd:Q142.
-            }
-            UNION
-            {
-                FILTER(REGEX(?actorIdStr, "^https?://(www\\.)?viaf\\.org/(en/)?viaf/"))
-                BIND(REPLACE(?actorIdStr, "^https?://(www\\.)?viaf\\.org/(en/)?viaf/", "") AS ?viafId)
-                ?wikidataActor wdt:P214 ?viafId;
-                    wdt:P27 wd:Q142.
-            }
+    OPTIONAL {
+        SERVICE <http://ldf.fi/mmm/sparql> {
+            ?mmmActor owl:sameAs ?actorId.
         }
     }
+
+    OPTIONAL {
+        SERVICE <https://catalog.digital-scriptorium.org/query/sparql> {
+            ?dsActor ?label ?actorLabel.
+        }
+    }
+
+    FILTER(BOUND(?mmmActor) || BOUND(?dsActor))
 
 }

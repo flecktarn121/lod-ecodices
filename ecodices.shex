@@ -20,7 +20,7 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
     crm:P3_has_note xsd:string; #Summary
     crm:P108i_was_produced_by @:Origin?;
     crm:P17i_motivated @:Provenance*;
-    crm:P16i_was_used_for @:Purchase*;
+    crm:P16i_was_used_for @:Acquisition*;
     crm:P41i_was_classified_by @:Licence?;
     crm:P67i_is_referred_to_by @:Bibliography*;
 }
@@ -42,21 +42,21 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 }
 
 :Item { #corresponds to content/text unit
-    a [lrm:F3_Manifestation];
+    a [lrm:F5_Item];
     dc:title xsd:string; #Title of the item
     dc:alternative xsd:string*; 
     rdfs:seeAlso IRI*; 
     crm:P43_has_dimension @:Locus{0, 2};
-    lrm:R16i_was_created_by @:Writing*;
-    crm:P94i_was_created_by @:Translation*;
+    lrm:R28i_was_produced_by @:Authorship*;
+    crm:P108i_was_produced_by @:Translation*;
     crm:P2_has_type [skosmos:genre~]*; #Class
     lrm:R77_accompanies_or_complements @:Colophon?;
     crm:P3_has_note xsd:string?; #Note
 
 }
 
-:Writing {
-    a [lrm:F27_Work_Creation];
+:Authorship {
+    a [lrm:F32_Item_Production_Event];
     crm:P14_carried_out_by @:Person?; # Might be anonymous 
     crm:P1_is_identified_by xsd:string?; #Name present in this manuscript
     bf:status ["Named in manuscript" "Attributed" "Anonymous"]?;
@@ -66,7 +66,7 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 }
 
 :Translation {
-    a [crm:E65_Creation];
+    a [crm:E12_Production];
     crm:P14_carried_out_by @:Person?; # Might be anonymous
     crm:P1_is_identified_by xsd:string?; #Name present in this manuscript
     crm:P2_has_type ["Accepted attribution" "Traditional attribution" "Pseudonyms" "Dubious"]?;
@@ -224,7 +224,7 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
     crm:P2_has_type ["Former owner" "Annotator" "Auctioneer" "Unknown"]?;
 }
 
-:Purchase {
+:Acquisition {
     a [crm:E8_Acquisition];
     rdfs:seeAlso IRI*;
     crm:P3_has_note xsd:string?;

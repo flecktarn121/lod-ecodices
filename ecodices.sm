@@ -2,7 +2,7 @@
 {_ crm:P67_refers_to FOCUS}@:ContentDescription,
 {_ crm:P54_has_current_permanent_location FOCUS}@:ManuscriptLocation,
 {_ lrm:R71_has_part FOCUS}@:Item,
-{FOCUS a lrm:F27_Work_Creation}@:Writing ,
+{FOCUS a lrm:F27_Work_Creation}@:Authorship,
 {FOCUS a lrm:F12_Nomen}@:Colophon,
 {FOCUS a tex:TX1_Written_Text}@:PhysicalDescription,
 {FOCUS a tex:TX7_Written_Text_Segment}@:Part,
@@ -12,7 +12,7 @@
 {_ crm:P108i_was_produced_by FOCUS}@:Origin,
 {_ crm:P9_consists_of FOCUS}@:OriginPart,
 {FOCUS a crm:E10_Transfer_of_Custody}@:Provenance,
-{FOCUS a crm:E8_Acquisition}@:Purchase,
+{FOCUS a crm:E8_Acquisition}@:Acquisition,
 {FOCUS a crm:E17_Type_Assignment}@:Licence,
 {FOCUS a crm:E73_Information_Object}@:Bibliography,
 {FOCUS a crm:E21_Person}@:Person

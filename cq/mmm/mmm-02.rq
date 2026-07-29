@@ -8,8 +8,8 @@ PREFIX skosmos: <https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/>
 PREFIX dc: <http://purl.org/dc/elements/1.1/>
 PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 
-SELECT (COUNT(DISTINCT ?manuscript) AS ?count)
-#SELECT ?manuscript ?title ?placeLabel ?placeId
+#SELECT (COUNT(DISTINCT ?manuscript) AS ?count)
+SELECT DISTINCT?manuscript ?title ?placeLabel ?placeId
 
 WHERE {
     ?manuscript rdfs:label ?title.

@@ -75,11 +75,6 @@ def load_into_triple_store() -> None:
             filepath = os.path.join(config.ONTOLOGY_DIRECTORY, filename)
             g.parse(filepath, format="xml")
 
-    for filename in os.listdir(config.SKOSMOS_DIRECTORY):
-        if filename.endswith(".ttl"):
-            filepath = os.path.join(config.SKOSMOS_DIRECTORY, filename)
-            g.parse(filepath, format="turtle")
-
     with GraphDBClient(config.graphdb_server) as client:
         user = client.login(config.graphdb_user, config.graphdb_password)
         token = user.token
