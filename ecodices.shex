@@ -18,14 +18,14 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
     crm:P67_refers_to @:ContentDescription; # Manuscript description, 
     crm:P128i_is_carried_by @:PhysicalDescription?; # Physical description, 
     crm:P3_has_note xsd:string; #Summary
-    crm:P108i_was_produced_by @:Origin?;
+    crm:P92i_was_brought_into_existence_by @:Origin?;
     crm:P17i_motivated @:Provenance*;
     crm:P16i_was_used_for @:Acquisition*;
     crm:P41i_was_classified_by @:Licence?;
     crm:P67i_is_referred_to_by @:Bibliography*;
 }
 
-:ContentDescription{ # In accordance to Manuscript AI ontology
+:ContentDescription{ # Manuscript description
     a [lrm:F3_Manifestation];
     crm:P54_has_current_permanent_location @:ManuscriptLocation;
     crm:P72_has_language [skosmos:language~]?;
@@ -108,7 +108,7 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
     a [tex:TX7_Written_Text_Segment];
     crm:P1_is_identified_by xsd:string?; #shelfmarkPlusPageRange
     crm:P39i_was_measured_by @:SupportDescription;
-    crm:P65_shows_visual_item @:HandNote;
+    crm:P65_shows_visual_item @:HandNote?;
     crm:P130_shows_features_of @:MusicNotation?;
     crm:P65_shows_visual_item @:Decoration?;
     crm:P62_depicts @:Layout?;
@@ -201,12 +201,12 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 }
 
 :Origin {
-    a [crm:E12_Production];
+    a [crm:E65_Creation];
     crm:P9_consists_of @:OriginPart+;
 }
 
 :OriginPart {
-    a [crm:E12_Production];
+    a [crm:E65_Creation];
     crm:P7_took_place_at @:Location;
     crm:P4_has_time-span xsd:string?;
     crm:P183i_starts_after_the_end_of xsd:string?;

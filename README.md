@@ -56,8 +56,7 @@ locations, provenance, etc., are shared between different manuscripts.
 In the manuscripts, the information is repeated, but for the kg, it is
 better to have one single node per entity. To achieve this, the Entity
 class is used. It is a singleton that loads the information from the LOD
-spreadsheets (see section [3.2](#external){reference-type="ref"
-reference="external"}) and creates the corresponding nodes for each type
+spreadsheets (see next section) and creates the corresponding nodes for each type
 of entity. They are stored in several dictionaries, with the keys being
 the external identifiers of the entity and the values being the
 references to the objects. Several methods allow to, given an external

@@ -18,7 +18,7 @@ class Origin(ManuscriptElement):
     
     def generate_rdf(self, g: Graph) -> Graph:
         origin_node = URIRef(f"{self.identifier}")
-        node_type = URIRef(base=NAMESPACES["crm"], value="E12_Production")
+        node_type = URIRef(base=NAMESPACES["crm"], value="E65_Creation")
         g.add((origin_node, RDF.type, node_type))
 
         for origin_part in self.origin_parts:

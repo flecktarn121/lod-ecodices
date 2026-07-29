@@ -33,7 +33,7 @@ class Translation(ManuscriptElement):
 
     def generate_rdf(self, g: Graph) -> Graph:
         translation_node = URIRef(f"{self.identifier}")
-        node_type = URIRef(base=NAMESPACES["crm"], value="E65_Creation")
+        node_type = URIRef(base=NAMESPACES["crm"], value="E12_Production")
         g.add((translation_node, RDF.type, node_type))
 
         if self.translator_name:

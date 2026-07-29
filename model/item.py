@@ -1,9 +1,9 @@
 import xml.etree.ElementTree as ET
 
-from model.author import Author
+from model.authorship import Author
 from model.colophon import Colophon
 from model.translation import Translation
-from model.writing import Writing
+from model.authorship import Writing
 from .locus import Locus
 from namespaces import NAMESPACES
 from rdflib import Graph, URIRef, Literal
@@ -52,7 +52,7 @@ class Item(ManuscriptElement):
         
         counter = 1
         for author in item.findall(".//cmdp:Author", NAMESPACES):
-            writing_id = f"{self.identifier}-Item{self.item_order}-Writing{counter}"
+            writing_id = f"{self.identifier}-Item{self.item_order}-Authorship{counter}"
             self.writing.append(Writing(writing_id, author, self.rdf_graph))
             counter += 1
         1
@@ -91,7 +91,7 @@ class Item(ManuscriptElement):
     
     def generate_rdf(self, g: Graph) -> URIRef:
         item_node = URIRef(f"{self.identifier}-Item{self.item_order}")
-        node_type = URIRef(NAMESPACES.get("lrm", "") + "F3_Manifestation")
+        node_type = URIRef(NAMESPACES.get("lrm", "") + "F5_Item")
         g.add((item_node, RDF.type, node_type))
 
         g.add((item_node, DC.title, Literal(self.title, datatype=XSD.string)))
@@ -120,10 +120,10 @@ class Item(ManuscriptElement):
             g.add((item_node, URIRef(base=NAMESPACES["crm"], value="P43_has_dimension"), locus.generate_rdf(g)))
         
         for author in self.writing:
-            g.add((item_node, URIRef(base=NAMESPACES["lrm"], value="R16i_was_created_by"), author.generate_rdf(g)))
+            g.add((item_node, URIRef(base=NAMESPACES["lrm"], value="R28i_was_produced_by"), author.generate_rdf(g)))
 
         for translator in self.translations:
-            g.add((item_node, URIRef(base=NAMESPACES["crm"], value="P94i_was_created_by"), translator.generate_rdf(g)))
+            g.add((item_node, URIRef(base=NAMESPACES["crm"], value="P108i_was_produced_by"), translator.generate_rdf(g)))
         
         if self.colophon:
             g.add((item_node, URIRef(base=NAMESPACES["lrm"], value="R77_accompanies_or_complements"), self.colophon.generate_rdf(g)))

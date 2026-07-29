@@ -35,7 +35,7 @@ class Writing(ManuscriptElement):
 
     def generate_rdf(self, g: Graph) -> Graph:
         writing_node = URIRef(f"{self.identifier}")
-        node_type = URIRef(base=NAMESPACES["lrm"], value="F27_Work_Creation")
+        node_type = URIRef(base=NAMESPACES["lrm"], value="F32_Item_Production_Event")
         g.add((writing_node, RDF.type, node_type))
 
         if self.author_name:
