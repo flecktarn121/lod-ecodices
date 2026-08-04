@@ -76,7 +76,21 @@ SKOSMOS**. As the URL cannot be directly inferred from the value names,
 the vocabularies are loaded into memory as a kg, and SPARQL queries are
 used to find the corresponding URI for a given value.
 
-## External resources {#external}
+## Applying the script
+To use this scripts, a few steps need to be taken:
+- Create a config file to store some constants and parameters, including 
+the directory from wich the eCodicesNL XML dataset is to be read and the
+credentials of the remote GraphDB instance on which the knowledge graph
+will be sotored
+- Installing the required dependencies in the requirements.txt file
+using pip
+- Create two directories, one for the skosmos vocabularies in turtle 
+format, and the other for the CSV files with the LOD information
+
+Once that is configured, it is matter of making the script execute periodically
+to update in information in the triplestore.
+
+## External resources
 
 To construct the knowledge graph, some resources not directly present in
 the dataset are used. Those need to be placed manually in the directory
@@ -84,11 +98,12 @@ and updated accordingly as they evolve, since there is not an automatic
 way to get them. Those are the vocabularies from SKOSMOS and the
 spreadsheets containing the LOD information.
 
-As the vocabularies cannot be queried programmatically, a dump of the
+As the SKOSMOS vocabularies cannot be queried programmatically, a dump of the
 vocabularies, in RDF, is used to get the corresponding URIs for the
 values present in the dataset. There is no modification to the original
 files, they are used as they are. Should new terms be added, it should
-be a matter of updating the files.
+be a matter of updating the files. It is important to check the expected
+headers in the csv.
 
 The same cannot be said about the spreadsheets. They were originally in
 xslx format, which is not easily to precess in Python. Therefore, each
@@ -113,7 +128,14 @@ employed are the following:
 The first 2 libraries are obvious choices. As for Rudof, it was chosen
 over PyShEx due to the unclear the continuity of the latter was at the
 moment. Rudof is Rust RDF library with Python bindings that provides
-validation for the whole specification of ShEx[^3]. The version in use
+validation for the whole specification of ShEx. The version in use
 can be checked in the `requirements.txt` file.
 
+## Other resources
+In the repository there are some extra directories with additional resources:
 
+- `cq`: competency questions in the form of SPARQL queries to evaluate the model
+- `ontologies`: the main ontologies used, so the information might be present in
+the triplestore
+- `queires`: practical SPARQL queries to be used to exploit the model in the 
+eCodicesNL website

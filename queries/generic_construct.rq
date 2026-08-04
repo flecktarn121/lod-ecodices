@@ -1,3 +1,4 @@
+# Query to retrieve all the information about a specific manuscript
 PREFIX ecodices: <https://ecodices.nl/manuscripts/>
 
 

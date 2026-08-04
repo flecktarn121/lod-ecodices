@@ -1,3 +1,5 @@
+# Query to retrieve information about the people involved in the production of the manuscripts
+# Useful to build something similar to: https://www.e-codices.unifr.ch/en/person_index
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
 PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
