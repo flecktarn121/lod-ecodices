@@ -3,21 +3,21 @@ PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
 PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT DISTINCT ?person ?personLabel ?activityType ?role ?activityName ?manuscript
+SELECT DISTINCT ?person ?personLabel ?activityType ?role ?manuscript
 WHERE {
 	{
-		?manuscript crm:P67_refers_to / lrm:R71_has_part / lrm:R16i_was_created_by ?activity .
-		?activity a lrm:F27_Work_Creation ;
+		?manuscript crm:P67_refers_to / lrm:R71_has_part / lrm:R28i_was_produced_by  ?activity .
+		?activity a lrm:F32_Item_Production_Event;
 				crm:P14_carried_out_by ?person .
-		OPTIONAL { ?activity bf:role ?role ; bf:status ?status . FILTER(?status != "Anonymous") }
-		BIND("Writing" AS ?activityType)
+		OPTIONAL { ?activity bf:role ?role ; bf:status ?status .  FILTER(?status != "Anonymous")}
+		BIND("Authroship" AS ?activityType)
 	}
 	UNION
 	{
-		?manuscript crm:P67_refers_to / lrm:R71_has_part / crm:P94i_was_created_by ?activity .
-		?activity a crm:E65_Creation ;
+		?manuscript crm:P67_refers_to / lrm:R71_has_part / crm:P108i_was_produced_by ?activity .
+		?activity a crm:E12_Production;
 				crm:P14_carried_out_by ?person .
-		OPTIONAL { ?activity bf:role ?role; bf:status ?status . FILTER(?status != "Anonymous") }
+		OPTIONAL { ?activity bf:role ?role; bf:status ?status .  FILTER(?status != "Anonymous")}
 		BIND("Translation" AS ?activityType)
 	}
 	UNION
@@ -36,7 +36,6 @@ WHERE {
 		OPTIONAL { ?activity bf:role ?role . }
 		BIND("Binding" AS ?activityType)
 	}
-	OPTIONAL { ?activity crm:P1_is_identified_by ?activityName . }
 	OPTIONAL { ?person rdfs:label ?personLabel . }
 }
-ORDER BY LCASE(STR(?personLabel)) ?activityType LCASE(STR(?role)) LCASE(STR(?activityName))
+ORDER BY LCASE(STR(?personLabel)) ?activityType LCASE(STR(?role))

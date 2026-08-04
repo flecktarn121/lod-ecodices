@@ -6,6 +6,6 @@ CONSTRUCT {
 }
 WHERE {
   BIND(ecodices:1 AS ?manuscript)
-  ?manuscript (!<urn:sparql:none>)* ?s .
+  ?manuscript (!ecodices:1)* ?s .
   ?s ?p ?o .
 }

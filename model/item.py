@@ -52,11 +52,15 @@ class Item(ManuscriptElement):
         
         counter = 1
         for author in item.findall(".//cmdp:Author", NAMESPACES):
+            if author.find(".//cmdp:author", NAMESPACES) is None: #there exists the Author tag, but it is empty
+                continue
             writing_id = f"{self.identifier}-Item{self.item_order}-Authorship{counter}"
             self.writing.append(Writing(writing_id, author, self.rdf_graph))
             counter += 1
         1
         for translator in item.findall(".//cmdp:Translator", NAMESPACES):
+            if translator.find(".//cmdp:translator", NAMESPACES) is None: #there exists the Translator tag, but it is empty
+                continue
             translation_id = f"{self.identifier}-Item{self.item_order}-Translation{counter}"
             self.translations.append(Translation(translation_id, translator, self.rdf_graph))
             counter += 1

@@ -1,4 +1,3 @@
-from asyncio import graph
 from venv import logger
 import xml.etree.ElementTree as ET
 import os
@@ -6,7 +5,6 @@ import logging
 import config
 
 from rdflib import Graph
-from io import StringIO
 from model.manuscript import Manuscript 
 from model.entities import Entities
 from namespaces import NAMESPACES
@@ -99,8 +97,7 @@ def load_into_triple_store() -> None:
 
 def main():
     logging.basicConfig(level=logging.INFO)
-    directory = "ecodices-files"
-    files = load_files(directory)
+    files = load_files(config.ECODICES_DIRECTORY)
     for filename, file in files.items():
         try:
             doc = Manuscript(NAMESPACES["ecodices"] + filename.removeprefix("record-"), file)
@@ -113,7 +110,7 @@ def main():
     
     serialize_entities()
 
-    logging.info(f"Loaded {len(files)} XML files from {directory}")
+    logging.info(f"Loaded {len(files)} XML files from {config.ECODICES_DIRECTORY}")
     results = validate_rdf()
     failed_results = [line for line in results.splitlines() if 'FAIL' in line]
     if len(failed_results) > 0:

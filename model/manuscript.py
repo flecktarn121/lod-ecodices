@@ -89,7 +89,7 @@ class Manuscript:
             g.add((document, is_carried_by, self.physical_description.generate_rdf(g)))
         
         if self.origin:
-            was_produced_by = URIRef(base=NAMESPACES["crm"], value="P92i_was_brought_into_existence_byca algo }")
+            was_produced_by = URIRef(base=NAMESPACES["crm"], value="P92i_was_brought_into_existence_by")
             g.add((document, was_produced_by, self.origin.generate_rdf(g)))
 
         if self.provenance:

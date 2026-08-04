@@ -80,7 +80,7 @@ class Entities(metaclass=SingletonMeta):
                 name = row['Plaats']
                 uri = row['URI'] 
                 uri = self.normalize_uri(uri)
-                location = Location(self._build_entity_uri(name))
+                location = Location(self._build_entity_uri(name=name, base=NAMESPACES["locations"]))
                 location.is_lod = True
                 location.label = name
                 if uri:
@@ -125,7 +125,7 @@ class Entities(metaclass=SingletonMeta):
             if uri in self.people or uri in self.locations:
                 continue
 
-            actor = Actor(self._build_entity_uri(name))
+            actor = Actor(self._build_entity_uri(name, base=NAMESPACES["provenance"]))
             actor.name = name
             actor.is_lod = True
             actor.uris.append(uri)

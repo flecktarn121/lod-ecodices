@@ -20,6 +20,8 @@ class Author(ManuscriptElement):
             self.name = author.findtext(".//cmdp:name", namespaces=NAMESPACES) or ""
         if not self.name:
             self.name = author.findtext(".//cmdp:persName", namespaces=NAMESPACES) or ""
+        if not self.name:
+            self.name = author.findtext(".//cmdp:translator", namespaces=NAMESPACES) or ""
 
         for name_uri in author.findall(".//cmdp:uri", NAMESPACES):
             self.uris.append(name_uri.text)
