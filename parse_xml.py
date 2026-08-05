@@ -1,9 +1,10 @@
-from venv import logger
 import xml.etree.ElementTree as ET
 import os
 import logging
 import config
+import logging
 
+from logging.handlers import RotatingFileHandler
 from rdflib import Graph
 from model.manuscript import Manuscript 
 from model.entities import Entities
@@ -11,6 +12,26 @@ from namespaces import NAMESPACES
 from pyrudof import Rudof, RudofConfig, ShExFormat, RDFFormat, ResultShexValidationFormat
 from rdflib.contrib.graphdb.client import GraphDBClient
 
+
+def setup_logging() -> logging.Logger:
+    logger = logging.getLogger("ecodices-rdf")
+    logger.setLevel(logging.INFO)
+
+    handler = RotatingFileHandler(
+        config.LOG_DIRECTORY,
+        maxBytes=5 * 1024 * 1024,  # 5 MB
+        backupCount=5,             # keep 5 rotated logs
+        encoding="utf-8",
+    )
+    formatter = logging.Formatter(
+        "%(asctime)s %(levelname)s %(name)s: %(message)s"
+    )
+    handler.setFormatter(formatter)
+    logger.addHandler(handler)
+
+    return logger
+
+logger = setup_logging()
 
 def load_files(directory: str) -> dict:
     files = {}
@@ -75,32 +96,33 @@ def load_into_triple_store(g: Graph) -> None:
                 logger.info("Repository updated successfully")
 
 def main():
-    logging.basicConfig(level=logging.INFO)
     files = load_files(config.ECODICES_DIRECTORY)
     g = Graph()
+    bind_namespaces(g)
     try:
         for filename, file in files.items():
+            logger.info(f"Processing manuscript: {filename}")
             doc = Manuscript(NAMESPACES["ecodices"] + filename.removeprefix("record-"), file)
-            bind_namespaces(g)
             doc.generate_rdf(g)
     except Exception as e:
-        logging.exception("Error processing %s", filename)
+        logger.exception("Error processing manuscripts")
+        return
 
     load_entities(g)
 
-    logging.info(f"Loaded {len(files)} XML files from {config.ECODICES_DIRECTORY}")
+    logger.info(f"Loaded {len(files)} XML files from {config.ECODICES_DIRECTORY}")
 
     results = validate_rdf(g)
     failed_results = [line for line in results.splitlines() if 'FAIL' in line]
     if len(failed_results) > 0:
-        logging.error("RDF validation failed. Please check the output.csv file for details.")
+        logger.error("RDF validation failed. Please check the output.csv file for details.")
         with open("output.csv", "w") as f:
             f.write("node,shape,status,details\n")
             for failed_result in failed_results:
                 f.write(failed_result + "\n")
     else:
-        logging.info("RDF validation passed.")
-        logging.info("Loading knowledge graph into triple store...")
+        logger.info("RDF validation passed.")
+        logger.info("Loading knowledge graph into triple store...")
         load_into_triple_store(g)
 
 if __name__ == "__main__": main()

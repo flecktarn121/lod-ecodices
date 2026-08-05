@@ -1,7 +1,9 @@
 # Competency questions from previous research
 
 There has been 2 main projects regarding Linked Open Data and manuscripts: the Mapping Manuscript Migrations project and Digital Scriptorium.
-Both projects created sets of competency questions. They are going to be centralized here.
+The former created a set of competency questions. They are going to be centralized here.
+As for Digital Scriptorium, they do not have a similar set of CQ, concieved prior to the creation of their platform and that try to answer research questions.
+Their validation was more focused on ensuring the integrity of the data in their model.
 
 ## MMM
 Original 29 questions available [here](https://digitalia.cultura.gov.it/article/view/2643/1851).
@@ -20,7 +22,7 @@ Identified and translated into English:
 - **MMM-12**: What is the dynamic in the evolution of acquisitions and donations? (diachronic study)
 - **MMM-13**: Who are the donors and owners of a collection?
 - **MMM-14**: Research by subject, technique, language, artist or pigments (more ink gold, silver and purple) in a collection
-- **MMM-15**: Particularités d’une collection (sujet, technique, lieu de production etc.)? Quelles en sont les la-cunes? Quelles en sont les dominantes?
+- **MMM-15**: Special features of a collection (subject, technique, place of production, etc.)? What are the moons? What do they dominate?
 - **MMM-16**: Life of a collection, life of an illuminated book
 - **MMM-17**: What manuscripts are probably lost?
 - **MMM-18**: Which manuscript has been sold and is not identified in a collection at present? (sales catalogue)

@@ -32,8 +32,6 @@ class Manuscript(ManuscriptElement):
         self.processManuscript(id, root)
 
     def processManuscript(self, filename: str, file: ET.ElementTree) -> None:
-        print(f"Processing manuscript: {filename}") 
-
         root = file.getroot().find(".//cmdp:eCodices", NAMESPACES)
         self.id = filename
         self.title = root.find("cmdp:Title/cmdp:title", NAMESPACES).text

@@ -86,6 +86,7 @@ will be sotored
 using pip
 - Create two directories, one for the skosmos vocabularies in turtle 
 format, and the other for the CSV files with the LOD information
+- Configure the logging
 
 Once that is configured, it is matter of making the script execute periodically
 to update in information in the triplestore.
@@ -125,6 +126,8 @@ employed are the following:
 
 - Rudof: to validate the RDF graph against the ShEx schema
 
+- Validators: for URL validation in a particular edge case
+
 The first 2 libraries are obvious choices. As for Rudof, it was chosen
 over PyShEx due to the unclear the continuity of the latter was at the
 moment. Rudof is Rust RDF library with Python bindings that provides
@@ -135,7 +138,5 @@ can be checked in the `requirements.txt` file.
 In the repository there are some extra directories with additional resources:
 
 - `cq`: competency questions in the form of SPARQL queries to evaluate the model
-- `ontologies`: the main ontologies used, so the information might be present in
-the triplestore
 - `queires`: practical SPARQL queries to be used to exploit the model in the 
 eCodicesNL website
