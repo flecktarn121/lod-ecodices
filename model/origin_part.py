@@ -1,4 +1,4 @@
-from rdflib import RDF, RDFS, XSD, Graph, URIRef, Literal
+from rdflib import RDF, XSD, Graph, URIRef, Literal
 import xml.etree.ElementTree as ET
 from model.entities import Entities
 from model.location import Location
@@ -7,7 +7,7 @@ from .element import ManuscriptElement
 
 class OriginPart(ManuscriptElement):
     def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
-        super().__init__(id, graph)
+        super(OriginPart, self).__init__(id, graph)
         self.orig_place: Location = None
         self.place_uri = ""
         self.orig_date = ""

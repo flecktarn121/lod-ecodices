@@ -1,6 +1,6 @@
 from rdflib import RDF, XSD, Graph, URIRef, Literal
 import xml.etree.ElementTree as ET
-from model.author import Author
+from model.person import Person
 from model.entities import Entities
 from namespaces import NAMESPACES
 from .element import ManuscriptElement
@@ -8,7 +8,7 @@ from .element import ManuscriptElement
 class Translation(ManuscriptElement):
     def __init__(self, id: str, root: ET.Element=None, graph: Graph=None) -> None:
         super(Translation, self).__init__(f'{id}', graph)
-        self.translator: Author = None
+        self.translator: Person = None
         self.translator_name = ""
         self.translator_status = ""
         self.translator_qualification= ""
@@ -29,7 +29,7 @@ class Translation(ManuscriptElement):
         if translator:
             self.translator = translator
         else:
-            self.translator = Author(f'{self.identifier}-Author', translation, self.rdf_graph)
+            self.translator = Person(f'{self.identifier}-Author', translation, self.rdf_graph)
 
     def generate_rdf(self, g: Graph) -> Graph:
         translation_node = URIRef(f"{self.identifier}")

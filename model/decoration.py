@@ -1,4 +1,4 @@
-from rdflib import RDF, RDFS, XSD, Graph, URIRef, Literal
+from rdflib import RDF, XSD, Graph, URIRef, Literal
 import xml.etree.ElementTree as ET
 from model.decorative_element import DecorativeElement
 from model.embellishment import Embellishment
@@ -7,7 +7,7 @@ from .element import ManuscriptElement
 
 class Decoration(ManuscriptElement):
     def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
-        super().__init__(id, graph)
+        super(Decoration, self).__init__(id, graph)
         self.note = ""
         self.decorative_elements: list[DecorativeElement] = []
         self.embellishments: list[Embellishment] = []

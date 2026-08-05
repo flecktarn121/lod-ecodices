@@ -3,18 +3,18 @@ from namespaces import NAMESPACES
 from rdflib import RDF, RDFS, XSD, Graph, Literal, URIRef 
 from .element import ManuscriptElement
 
-class Author(ManuscriptElement):
+class Person(ManuscriptElement):
 
     def __init__(self, id: str, root: ET.Element=None, graph: Graph=None) -> None:
-        super(Author, self).__init__(f'{id}', graph)
+        super(Person, self).__init__(f'{id}', graph)
         self.name = ""
         self.uris = []
         self.is_lod = False #to know wether it will be loaded from external sources or linked through the manuscript directly
 
         if root:
-            self.processAuthor(root)
+            self.processPerson(root)
     
-    def processAuthor(self, author: ET.ElementTree) -> None:
+    def processPerson(self, author: ET.ElementTree) -> None:
         self.name = author.findtext(".//cmdp:author", namespaces=NAMESPACES) or ""
         if not self.name:
             self.name = author.findtext(".//cmdp:name", namespaces=NAMESPACES) or ""

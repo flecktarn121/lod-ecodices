@@ -1,14 +1,14 @@
 from rdflib import RDF, XSD, Graph, URIRef, Literal
 import xml.etree.ElementTree as ET
-from model.author import Author
+from model.person import Person
 from model.entities import Entities
 from namespaces import NAMESPACES
 from .element import ManuscriptElement
 
-class Writing(ManuscriptElement):
+class Authorship(ManuscriptElement):
     def __init__(self, id: str, root: ET.Element=None, graph: Graph=None) -> None:
-        super(Writing, self).__init__(f'{id}', graph)
-        self.author: Author = None
+        super(Authorship, self).__init__(f'{id}', graph)
+        self.author: Person = None
         self.author_name = ""
         self.author_status = ""
         self.author_qualification= ""
@@ -31,7 +31,7 @@ class Writing(ManuscriptElement):
         if author:
             self.author = author
         else:
-            self.author = Author(f'{self.identifier}-Author', writing, self.rdf_graph)
+            self.author = Person(f'{self.identifier}-Author', writing, self.rdf_graph)
 
     def generate_rdf(self, g: Graph) -> Graph:
         writing_node = URIRef(f"{self.identifier}")

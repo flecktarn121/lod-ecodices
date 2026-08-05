@@ -1,10 +1,12 @@
 import xml.etree.ElementTree as ET
+from model.element import ManuscriptElement
 from namespaces import NAMESPACES
 from rdflib import Graph, URIRef, Literal
 from rdflib.namespace import RDF, RDFS, XSD
 
-class Locus:
+class Locus(ManuscriptElement):
     def __init__(self, id: str, locusDesc: ET.Element, graph: Graph):
+        super(Locus, self).__init__(id, graph)
         self.id = id
         self.rdf_graph = graph
         self.cardinality: str = ""

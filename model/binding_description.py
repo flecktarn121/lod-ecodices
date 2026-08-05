@@ -1,4 +1,4 @@
-from rdflib import RDF, RDFS, XSD, Graph, URIRef, Literal
+from rdflib import RDF, XSD, Graph, URIRef, Literal
 import xml.etree.ElementTree as ET
 from model.binding import Binding
 from namespaces import NAMESPACES
@@ -6,7 +6,7 @@ from .element import ManuscriptElement
 
 class BindingDescription(ManuscriptElement):
     def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
-        super().__init__(id, graph)
+        super(BindingDescription, self).__init__(id, graph)
         self.description = ""
         self.binding: list[Binding] = []
 
@@ -16,7 +16,7 @@ class BindingDescription(ManuscriptElement):
         self.description = binding_description.findtext(".//cmdp:bindingDescription", namespaces=NAMESPACES) or ""
         for binding in binding_description.findall(".//cmdp:Person", namespaces=NAMESPACES):
             binding_id = f"{self.identifier}-binding{len(self.binding)+1}"
-            self.binding.append(Binding(binding_id, binding_description, self.rdf_graph))
+            self.binding.append(Binding(binding_id, binding, self.rdf_graph))
     
     def generate_rdf(self, g: Graph) -> Graph:
         binding_node = URIRef(f"{self.identifier}")

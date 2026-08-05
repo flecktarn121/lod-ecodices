@@ -1,19 +1,20 @@
 import xml.etree.ElementTree as ET
-from kg import KnowledgeGraph
 from model.bibliography import Bibliography
+from model.element import ManuscriptElement
 from model.licence import Licence
 from model.origin import Origin
 from model.physical_description import PhysicalDescription
 from model.provenance import Provenance
-from model.purchase import Acquisition
+from model.acquisition import Acquisition
 from namespaces import NAMESPACES
 from rdflib import Graph, URIRef, Literal
 from rdflib.namespace import RDF, RDFS, XSD
 from .manuscript_description import ManuscriptDescription
 
-class Manuscript:
+class Manuscript(ManuscriptElement):
 
     def __init__(self, id: str, root: ET.Element=None) -> None:
+        super(Manuscript, self).__init__(id)
         self.id = id
         self.title = ""
         self.creator = ""

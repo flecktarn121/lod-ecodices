@@ -1,13 +1,15 @@
 import xml.etree.ElementTree as ET
-from model.skosmos import VOCABULARIES, Skosmos
+from model.element import ManuscriptElement
+from model.skosmos import Skosmos
 from namespaces import NAMESPACES
 from rdflib import Graph, URIRef, Literal
-from rdflib.namespace import RDF, RDFS, XSD
+from rdflib.namespace import RDF, XSD
 from .manuscript_location import ManuscriptLocation
 from .item import Item
 
-class ManuscriptDescription:
+class ManuscriptDescription(ManuscriptElement):
     def __init__(self, id: str, ms_desc: ET.Element=None, ms_identifier: ET.Element=None, graph: Graph=None) -> None:
+        super(ManuscriptDescription, self).__init__(id, graph)
         self.id = id
         self.language: str | None = None
         self.location: ManuscriptLocation = None
@@ -29,7 +31,6 @@ class ManuscriptDescription:
         self.summary = manuscriptDesc.findtext(path=".//cmdp:summary", namespaces=NAMESPACES)
 
         # search recursively for Item elements (may be nested under Contents, etc.)
-        counter = 1
         for item in manuscriptDesc.findall(".//cmdp:Item", NAMESPACES):
             self.items.append(Item(self.id, item, self.rdf_graph))
 

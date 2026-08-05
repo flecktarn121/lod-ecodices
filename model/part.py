@@ -1,4 +1,4 @@
-from rdflib import RDF, RDFS, XSD, Graph, URIRef, Literal
+from rdflib import RDF, XSD, Graph, URIRef, Literal
 import xml.etree.ElementTree as ET
 from model.decoration import Decoration
 from model.hand_note import HandNote
@@ -11,10 +11,10 @@ from .element import ManuscriptElement
 class Part(ManuscriptElement):
 
     def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
-        super().__init__(id, graph)
+        super(Part, self).__init__(id, graph)
         self.shelfmark_plus_range = ""
         self.support_description: SupportDescription = None
-        self.hand_note: HandNote = None
+        self.hand_note: list[HandNote] = []
         self.music_notation: MusicNotation = None
         self.decoration: Decoration = None
         self.layout: Layout = None
@@ -28,9 +28,8 @@ class Part(ManuscriptElement):
         if support_description is not None:
             self.support_description = SupportDescription(self.identifier + "-support_description", support_description, self.rdf_graph)
 
-        hand_note = part.find(".//cmdp:HandNote", namespaces=NAMESPACES)    
-        if hand_note is not None:
-            self.hand_note = HandNote(self.identifier + "-hand_note", hand_note, self.rdf_graph)
+        for hand in part.findall(".//cmdp:HandNote", namespaces=NAMESPACES): 
+            self.hand_note.append(HandNote(self.identifier + f"-hand_note_{len(self.hand_note)+1}", hand , self.rdf_graph))
 
         music_notation = part.find(".//cmdp:MusicNotation", namespaces=NAMESPACES)
         if music_notation is not None:
@@ -57,9 +56,9 @@ class Part(ManuscriptElement):
             was_measured_by = URIRef(base=NAMESPACES["crm"], value="P39i_was_measured_by")
             g.add((part_node, was_measured_by, support_description_node))
         
-        if self.hand_note:
-            shows_visual_item = URIRef(base=NAMESPACES["crm"], value="P65_shows_visual_item")
-            g.add((part_node, shows_visual_item, self.hand_note.generate_rdf(g)))
+        for hand_note in self.hand_note:
+            has_style = URIRef(base=NAMESPACES["tex"], value="TXP12_has_style")
+            g.add((part_node, has_style, hand_note.generate_rdf(g)))
         
         if self.music_notation:
             shows_visual_item = URIRef(base=NAMESPACES["crm"], value="P130_shows_features_of")

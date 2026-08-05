@@ -2,7 +2,7 @@ from rdflib import RDF, RDFS, XSD, Graph, URIRef, Literal
 import xml.etree.ElementTree as ET
 from model.binding_description import BindingDescription
 from model.part import Part
-from model.skosmos import VOCABULARIES, Skosmos
+from model.skosmos import Skosmos
 from namespaces import NAMESPACES
 from .element import ManuscriptElement
 

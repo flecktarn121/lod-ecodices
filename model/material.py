@@ -1,12 +1,12 @@
-from rdflib import RDF, RDFS, XSD, Graph, URIRef, Literal
+from rdflib import RDF, XSD, Graph, URIRef, Literal
 import xml.etree.ElementTree as ET
-from model.skosmos import VOCABULARIES, Skosmos
+from model.skosmos import Skosmos
 from namespaces import NAMESPACES
 from .element import ManuscriptElement
 
 class Material(ManuscriptElement):
     def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
-        super().__init__(id, graph)
+        super(Material, self).__init__(id, graph)
         self.material_type = ""
         self.note = ""
         self.process_material(element)

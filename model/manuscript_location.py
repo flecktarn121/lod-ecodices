@@ -1,11 +1,13 @@
 import xml.etree.ElementTree as ET
-from model.skosmos import VOCABULARIES, Skosmos
+from model.element import ManuscriptElement
+from model.skosmos import Skosmos
 from namespaces import NAMESPACES
 from rdflib import Graph, URIRef, Literal
 from rdflib.namespace import RDF, RDFS, XSD
 
-class ManuscriptLocation:
+class ManuscriptLocation(ManuscriptElement):
     def __init__(self, id: str, root: ET.Element=None, graph: Graph=None) -> None:
+        super(ManuscriptLocation, self).__init__(id, graph if graph else Graph())
         self.id = id
         self.settlement = ""
         self.repository = ""

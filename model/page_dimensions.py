@@ -1,13 +1,11 @@
 from rdflib import RDF, RDFS, XSD, Graph, URIRef, Literal
 import xml.etree.ElementTree as ET
-from model.leaves_count import LeavesCount
-from model.material import Material
 from namespaces import NAMESPACES
 from .element import ManuscriptElement
 
 class PageDimension(ManuscriptElement):
     def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
-        super().__init__(id, graph)
+        super(PageDimension, self).__init__(id, graph)
         self.value= ""
         self.label = ""
         self.process_page_dimensions(element)

@@ -1,6 +1,5 @@
-
 import xml.etree.ElementTree as ET
-from model.author import Author
+from model.person import Person
 from model.element import ManuscriptElement
 from model.entities import Entities
 from namespaces import NAMESPACES
@@ -9,10 +8,10 @@ from rdflib.namespace import RDF, XSD
 
 class ColophonCreation(ManuscriptElement):
     def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
-        super().__init__(id, graph)
+        super(ColophonCreation, self).__init__(id, graph)
         self.person_type = ""
         self.person_status = ""
-        self.author: Author = None
+        self.author: Person = None
 
         self.process_colophon_creation(element)
     
@@ -22,7 +21,7 @@ class ColophonCreation(ManuscriptElement):
 
         author = Entities().get_person(colophon_creation)
         if author is None:
-            author = Author(f"{self.identifier}-author", colophon_creation, self.rdf_graph)
+            author = Person(f"{self.identifier}-author", colophon_creation, self.rdf_graph)
         self.author = author
 
     def generate_rdf(self, g: Graph) -> URIRef:

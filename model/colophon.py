@@ -5,7 +5,6 @@ from model.locus import Locus
 from namespaces import NAMESPACES
 from .element import ManuscriptElement
 
-
 class Colophon(ManuscriptElement):
     def __init__(self, id: str, root: ET.Element=None, graph: Graph=None) -> None:
         super(Colophon, self).__init__(f'{id}', graph)

@@ -1,6 +1,6 @@
 from rdflib import RDF, RDFS, XSD, Graph, URIRef, Literal
 import xml.etree.ElementTree as ET
-from model.author import Author
+from model.person import Person
 from model.entities import Entities
 from model.page_dimensions import PageDimension
 from namespaces import NAMESPACES
@@ -8,7 +8,7 @@ from .element import ManuscriptElement
 
 class Layout(ManuscriptElement):
     def __init__(self, identifier: str, element: ET.Element, rdf_graph: Graph):
-        super().__init__(identifier, rdf_graph)
+        super(Layout, self).__init__(identifier, rdf_graph)
         self.columns = ""
         self.lines = ""
         self.height: PageDimension = None

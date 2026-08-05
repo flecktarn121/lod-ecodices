@@ -1,10 +1,7 @@
 import xml.etree.ElementTree as ET
-from model import actor
 from model.actor import Actor
-from model.author import Author
 from model.element import ManuscriptElement
 from model.entities import Entities
-from model.origin import Origin
 from namespaces import NAMESPACES
 from rdflib import Graph, URIRef, Literal
 from rdflib.namespace import RDF, RDFS, XSD
@@ -12,7 +9,7 @@ from rdflib.namespace import RDF, RDFS, XSD
 class Provenance(ManuscriptElement):
     
     def __init__(self, id: str, root: ET.Element=None, graph: Graph=None) -> None:
-        super().__init__(id, graph)
+        super(Provenance, self).__init__(id, graph)
         self.provenance = ""
         self.provenance_uris: list[str] = []
         self.note = ""

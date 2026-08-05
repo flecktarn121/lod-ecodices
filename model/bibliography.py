@@ -1,4 +1,5 @@
 import xml.etree.ElementTree as ET
+import validators
 from namespaces import NAMESPACES
 from rdflib import RDF, RDFS, XSD, Graph, Literal, URIRef 
 from .element import ManuscriptElement
@@ -36,7 +37,8 @@ class Bibliography(ManuscriptElement):
             note_literal = Literal(self.note, datatype=XSD.string)
             g.add((bibliography_node, note_prop, note_literal))
         
-        if self.zotero_group_item_link:
+        #Extra check for a strange zotero link in manuscript 1450554395
+        if self.zotero_group_item_link and validators.url(self.zotero_group_item_link.strip()):
             zotero_uri = URIRef(self.zotero_group_item_link.strip())
             g.add((bibliography_node, RDFS.seeAlso, zotero_uri))
         

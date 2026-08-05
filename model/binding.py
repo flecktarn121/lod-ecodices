@@ -1,17 +1,16 @@
-from rdflib import RDF, RDFS, XSD, Graph, URIRef, Literal
-import logging
+from rdflib import RDF, XSD, Graph, URIRef, Literal
 import xml.etree.ElementTree as ET
-from model.author import Author
+from model.person import Person
 from model.entities import Entities
 from namespaces import NAMESPACES
 from .element import ManuscriptElement
 
 class Binding(ManuscriptElement):
     def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
-        super().__init__(id, graph)
+        super(Binding, self).__init__(id, graph)
         self.person_name = ""
         self.person_type = ""
-        self.author: Author = None
+        self.author: Person = None
         self.not_before = ""
         self.not_after = ""
         self.date = ""
@@ -31,7 +30,7 @@ class Binding(ManuscriptElement):
             if author:
                 self.author = author
             else:
-                self.author = Author(f"{self.identifier}-author", author_element, self.rdf_graph)
+                self.author = Person(f"{self.identifier}-author", author_element, self.rdf_graph)
     
     def generate_rdf(self, g: Graph) -> Graph:
         binding_node = URIRef(f"{self.identifier}")

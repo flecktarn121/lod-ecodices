@@ -1,4 +1,4 @@
-from rdflib import RDF, RDFS, XSD, Graph, URIRef, Literal
+from rdflib import RDF, Graph, URIRef
 import xml.etree.ElementTree as ET
 from model.origin_part import OriginPart
 from namespaces import NAMESPACES
@@ -6,7 +6,7 @@ from .element import ManuscriptElement
 
 class Origin(ManuscriptElement):
     def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
-        super().__init__(id, graph)
+        super(Origin, self).__init__(id, graph)
         self.origin_parts: list[OriginPart] = []
 
         self.process_origin(element)

@@ -6,8 +6,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 
 from rdflib import Graph
-from model.actor import Actor
-from model.author import Author
+from model.person import Person
 from model.location import Location
 from namespaces import NAMESPACES
 
@@ -34,8 +33,8 @@ class SingletonMeta(type):
 class Entities(metaclass=SingletonMeta):
     def __init__(self, g: Graph = None):
         self.rdf_graph = g 
-        self.people: dict[str, Author] = {}
-        self.provenance: dict[str, Actor] = {}
+        self.people: dict[str, Person] = {}
+        self.provenance: dict[str, Person] = {}
         self.locations: dict[str, Location] = {}
         self._load_lod("entities")
 
@@ -93,7 +92,7 @@ class Entities(metaclass=SingletonMeta):
                 name = row['Persoonsnaam (auteur)']
                 uri_viaf = row['URI-VIAF'] if 'URI-VIAF' in row else None
                 uri_wiki = row['URI-WIKI'] if 'URI-WIKI' in row else None
-                person = Author(self._build_entity_uri(name, base=NAMESPACES["persons"]))
+                person = Person(self._build_entity_uri(name, base=NAMESPACES["persons"]))
                 person.name = name
                 person.is_lod = True
                 if uri_viaf:
@@ -125,7 +124,7 @@ class Entities(metaclass=SingletonMeta):
             if uri in self.people or uri in self.locations:
                 continue
 
-            actor = Actor(self._build_entity_uri(name, base=NAMESPACES["provenance"]))
+            actor = Person(self._build_entity_uri(name, base=NAMESPACES["provenance"]))
             actor.name = name
             actor.is_lod = True
             actor.uris.append(uri)
@@ -141,7 +140,7 @@ class Entities(metaclass=SingletonMeta):
         
         return None
 
-    def get_person(self, element: ET.Element) -> Author:
+    def get_person(self, element: ET.Element) -> Person:
         if element is None: return None
 
         for person_uri in element.findall(".//cmdp:uri", namespaces=NAMESPACES) + element.findall(".//cmdp:personUri", namespaces=NAMESPACES):
@@ -150,7 +149,7 @@ class Entities(metaclass=SingletonMeta):
                 return self.people[uri]
         return None
     
-    def get_provenance(self, element: ET.Element) -> Actor:
+    def get_provenance(self, element: ET.Element) -> Person:
         if element is None: return None
 
         for prov_uri in element.findall(".//cmdp:personUri", namespaces=NAMESPACES):
@@ -161,7 +160,7 @@ class Entities(metaclass=SingletonMeta):
         # Might be a person present in the person entities, we get it and transform it into an Actor
         person = self.get_person(element)
         if person:
-            actor = Actor(person.identifier)
+            actor = Person(person.identifier)
             actor.name = person.name
             actor.is_lod = True
             actor.uris = person.uris
@@ -169,7 +168,7 @@ class Entities(metaclass=SingletonMeta):
         
         location = self.get_location(element)
         if location:
-            actor = Actor(location.identifier)
+            actor = Person(location.identifier)
             actor.name = location.label
             actor.is_lod = True
             actor.uris = location.place_uris

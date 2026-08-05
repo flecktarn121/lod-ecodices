@@ -7,7 +7,7 @@ from rdflib.namespace import RDF, RDFS, XSD
 class Location(ManuscriptElement):
 
     def __init__(self, id: str, root: ET.Element=None, graph: Graph=None) -> None:
-        super().__init__(id, graph if graph else Graph())
+        super(Location, self).__init__(id, graph if graph else Graph())
         self.label = ""
         self.place_uris: list[str] = []
         self.is_lod = False #to know wether it will be loaded from external sources or linked through the manuscript directly

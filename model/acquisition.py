@@ -1,5 +1,5 @@
 import xml.etree.ElementTree as ET
-from model.author import Author
+from model.person import Person
 from model.entities import Entities
 from namespaces import NAMESPACES
 from rdflib import Graph, URIRef, Literal
@@ -11,7 +11,7 @@ class Acquisition(ManuscriptElement):
         super(Acquisition, self).__init__(id, graph)
         self.acquisition= ""
         self.uri = ""
-        self.person: Author = None
+        self.person: Person = None
         self.person_type = ""
 
 
@@ -26,7 +26,7 @@ class Acquisition(ManuscriptElement):
         if person: 
             self.person = person
         elif person_element is not None:
-            self.person = Author(f'{self.identifier}-Person', person_element, self.rdf_graph)
+            self.person = Person(f'{self.identifier}-Person', person_element, self.rdf_graph)
 
         self.person_type = acquisition.findtext(".//cmdp:personType", namespaces=NAMESPACES) or ""
 

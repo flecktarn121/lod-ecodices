@@ -108,7 +108,7 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
     a [tex:TX7_Written_Text_Segment];
     crm:P1_is_identified_by xsd:string?; #shelfmarkPlusPageRange
     crm:P39i_was_measured_by @:SupportDescription;
-    crm:P65_shows_visual_item @:HandNote?;
+    tex:TXP12_has_style @:HandNote*;
     crm:P130_shows_features_of @:MusicNotation?;
     crm:P65_shows_visual_item @:Decoration?;
     crm:P62_depicts @:Layout?;
@@ -149,10 +149,11 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 }
 
 :HandNote {
-    a [crm:E34_Inscription];
+    a [crm:TX10_Style];
     crm:P2_has_type [skosmos:hand~]?;
     crm:P3_has_note xsd:string?; 
-    crm:P43_has_dimension @:Locus?;
+    crm:P43_has_dimension @:Locus{0,2};
+    rdfs:comment xsd:string?; #locus
     crm:P105_right_held_by @:Person*;  
 }
 

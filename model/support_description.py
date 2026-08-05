@@ -9,7 +9,7 @@ from .element import ManuscriptElement
 class SupportDescription(ManuscriptElement):
     
     def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
-        super().__init__(id, graph)
+        super(SupportDescription, self).__init__(id, graph)
         self.condition = ""
         self.foliation = ""
         self.material: Material = None

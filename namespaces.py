@@ -15,7 +15,6 @@ NAMESPACES = {
     "wd": "http://www.wikidata.org/entity/",
     "viaf": "http://viaf.org/viaf/",
     "skos": "http://www.w3.org/2004/02/skos/core#",
-    "skosmos": "https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/",
     "skosmos-decoration": "https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#",
     "skosmos-genre": "https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/genre#",
     "skosmos-hand": "https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/hand#",

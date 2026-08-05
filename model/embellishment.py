@@ -1,6 +1,6 @@
 from rdflib import RDF, RDFS, XSD, Graph, URIRef, Literal
 import xml.etree.ElementTree as ET
-from model.author import Author
+from model.person import Person
 from model.entities import Entities
 from model.hand_note import HandNote
 from namespaces import NAMESPACES
@@ -8,8 +8,8 @@ from .element import ManuscriptElement
 
 class Embellishment(ManuscriptElement):
     def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
-        super().__init__(id, graph)
-        self.author: Author = None
+        super(Embellishment, self).__init__(id, graph)
+        self.author: Person = None
         self.author_name = ""
         self.author_type = ""
         self.author_status = ""
@@ -25,7 +25,7 @@ class Embellishment(ManuscriptElement):
         if author:
             self.author = author
         else:
-            self.author = Author(self.identifier + "-author", embellishment, self.rdf_graph)
+            self.author = Person(self.identifier + "-author", embellishment, self.rdf_graph)
     
     def generate_rdf(self, g: Graph) -> URIRef:
         embellishment_node = URIRef(self.identifier)

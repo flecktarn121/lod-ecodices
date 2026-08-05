@@ -1,14 +1,12 @@
 import xml.etree.ElementTree as ET
 
-from model.authorship import Author
 from model.colophon import Colophon
 from model.translation import Translation
-from model.authorship import Writing
+from model.authorship import Authorship
 from .locus import Locus
 from namespaces import NAMESPACES
 from rdflib import Graph, URIRef, Literal
 from rdflib.namespace import RDF, RDFS, XSD, DC
-from .manuscript_location import ManuscriptLocation
 from .element import ManuscriptElement
 
 class Item(ManuscriptElement):
@@ -21,7 +19,7 @@ class Item(ManuscriptElement):
         self.genre : list[str] = []
         self.note = ""
         self.locus: list[Locus] = []
-        self.writing: list[Writing] = []
+        self.writing: list[Authorship] = []
         self.translations: list[Translation] = []
         self.colophon: Colophon = None
 
@@ -55,7 +53,7 @@ class Item(ManuscriptElement):
             if author.find(".//cmdp:author", NAMESPACES) is None: #there exists the Author tag, but it is empty
                 continue
             writing_id = f"{self.identifier}-Item{self.item_order}-Authorship{counter}"
-            self.writing.append(Writing(writing_id, author, self.rdf_graph))
+            self.writing.append(Authorship(writing_id, author, self.rdf_graph))
             counter += 1
         1
         for translator in item.findall(".//cmdp:Translator", NAMESPACES):
