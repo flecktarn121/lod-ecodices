@@ -1,4 +1,4 @@
-{FOCUS a crm:E31_Document}@:Manuscript,
+{FOCUS a crm:E31_Document}@:ManuscriptObject,
 {_ crm:P67_refers_to FOCUS}@:ContentDescription,
 {_ crm:P54_has_current_permanent_location FOCUS}@:ManuscriptLocation,
 {_ lrm:R71_has_part FOCUS}@:Item,

@@ -8,13 +8,14 @@ PREFIX skosmos: <https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/>
 PREFIX dc: <http://purl.org/dc/elements/1.1/>
 PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 
-#start = @:Manuscript
+#start = @:ManuscriptObject
 
-:Manuscript {
+:ManuscriptObject {
     a [crm:E31_Document] ;
     rdfs:label xsd:string; #Title
     crm:P1_is_identified_by xsd:string; #In te vullen volgens het volgende format: Huidige bewaarplaats, Naam van de collectie, signatuur
     crm:P105_right_held_by xsd:string; #Format “Initiaal. Achternaam”, bv E. Mijnster. Naam toevoegen als er meerdere mensen aan gewerkt hebben.
+    crm:P54_has_current_permanent_location @:ManuscriptLocation;
     crm:P67_refers_to @:ContentDescription; # Manuscript description, 
     crm:P128i_is_carried_by @:PhysicalDescription?; # Physical description, 
     crm:P3_has_note xsd:string; #Summary
@@ -25,20 +26,19 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
     crm:P67i_is_referred_to_by @:Bibliography*;
 }
 
-:ContentDescription{ # Manuscript description
-    a [lrm:F3_Manifestation];
-    crm:P54_has_current_permanent_location @:ManuscriptLocation;
-    crm:P72_has_language [skosmos:language~]?;
-    lrm:R71_has_part @:Item*;
-    crm:P3_has_note xsd:string?; #Summary
-}
-
 :ManuscriptLocation {
     a [crm:E53_Place];
     bf:place [skosmos:settlement~];
     bf:physicalLocation [skosmos:repository~]; 
     bf:shelfMark xsd:string; #Shelfmark
     rdfs:comment xsd:string?;#Former shelfmark
+}
+
+:ContentDescription{ # Manuscript description
+    a [lrm:F3_Manifestation];
+    crm:P72_has_language [skosmos:language~]?;
+    lrm:R71_has_part @:Item*;
+    crm:P3_has_note xsd:string?; #Summary
 }
 
 :Item { #corresponds to content/text unit

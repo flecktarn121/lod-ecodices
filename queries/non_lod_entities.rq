@@ -1,0 +1,20 @@
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?entity ?label ?manuscriptIRI 
+WHERE {
+  # Buscar nodos de tipo Person, Actor o Place
+  ?entity a ?type .
+  FILTER (?type IN (crm:E21_Person, crm:E39_Actor, crm:E53_Place))
+  
+  # Que tengan rdfs:label
+  ?entity rdfs:label ?label .
+  
+  # Que NO tengan rdfs:seeAlso
+  FILTER NOT EXISTS { ?entity rdfs:seeAlso ?seeAlso }
+  
+  # Extraer el IRI del manuscrito (parte anterior a #)
+  BIND(STRBEFORE(STR(?entity), "#") AS ?manuscriptIRI)
+  
+}
+ORDER BY ?label

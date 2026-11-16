@@ -6,7 +6,7 @@ import logging
 
 from logging.handlers import RotatingFileHandler
 from rdflib import Graph
-from model.manuscript import Manuscript 
+from model.manuscript import ManuscriptObject 
 from model.entities import Entities
 from namespaces import NAMESPACES
 from pyrudof import Rudof, RudofConfig, ShExFormat, RDFFormat, ResultShexValidationFormat
@@ -18,7 +18,7 @@ def setup_logging() -> logging.Logger:
     logger.setLevel(logging.INFO)
 
     handler = RotatingFileHandler(
-        config.LOG_DIRECTORY,
+        config.LOG_FILE,
         maxBytes=5 * 1024 * 1024,  # 5 MB
         backupCount=5,             # keep 5 rotated logs
         encoding="utf-8",
@@ -102,7 +102,7 @@ def main():
     try:
         for filename, file in files.items():
             logger.info(f"Processing manuscript: {filename}")
-            doc = Manuscript(NAMESPACES["ecodices"] + filename.removeprefix("record-"), file)
+            doc = ManuscriptObject(NAMESPACES["ecodices"] + filename.removeprefix("record-"), file)
             doc.generate_rdf(g)
     except Exception as e:
         logger.exception("Error processing manuscripts")
@@ -123,6 +123,7 @@ def main():
     else:
         logger.info("RDF validation passed.")
         logger.info("Loading knowledge graph into triple store...")
-        load_into_triple_store(g)
+        g.serialize(destination="ecodices.ttl", format="turtle")
+        #load_into_triple_store(g)
 
 if __name__ == "__main__": main()

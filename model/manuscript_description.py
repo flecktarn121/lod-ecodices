@@ -4,7 +4,6 @@ from model.skosmos import Skosmos
 from namespaces import NAMESPACES
 from rdflib import Graph, URIRef, Literal
 from rdflib.namespace import RDF, XSD
-from .manuscript_location import ManuscriptLocation
 from .item import Item
 
 class ManuscriptDescription(ManuscriptElement):
@@ -12,7 +11,6 @@ class ManuscriptDescription(ManuscriptElement):
         super(ManuscriptDescription, self).__init__(id, graph)
         self.id = id
         self.language: str | None = None
-        self.location: ManuscriptLocation = None
         self.items: list[Item] = []
         self.summary: str | None = None
         self.rdf_graph = graph
@@ -26,7 +24,6 @@ class ManuscriptDescription(ManuscriptElement):
         else:
             text = (language.text or "").strip()
             self.language = text if text else None
-        self.location = ManuscriptLocation(self.id, msIdentifier, self.rdf_graph)
 
         self.summary = manuscriptDesc.findtext(path=".//cmdp:summary", namespaces=NAMESPACES)
 
@@ -49,9 +46,6 @@ class ManuscriptDescription(ManuscriptElement):
             else: 
                 language_node = Literal(self.language, datatype=XSD.string)
             g.add((manuscript, has_language, language_node))
-
-        has_current_permanent_location = URIRef(base=NAMESPACES["crm"], value="P54_has_current_permanent_location")
-        g.add((manuscript, has_current_permanent_location, self.location.generate_rdf(g)))
 
         if self.summary is not None:
             has_note = URIRef(base=NAMESPACES["crm"], value="P3_has_note")
