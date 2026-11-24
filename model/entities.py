@@ -39,11 +39,11 @@ class Entities(metaclass=SingletonMeta):
         self._load_lod("entities")
 
     def _normalize_entity_name(self, name: str) -> str:
-        name = name.strip().lower()
+        name = name.strip()
         name = unicodedata.normalize("NFKD", name)
         name = "".join(char for char in name if not unicodedata.combining(char))
-        name = re.sub(r"[^a-z0-9]+", "-", name)
-        name = re.sub(r"-+", "-", name).strip("-")
+        name = re.sub(r"[^A-Za-z0-9]+", "+", name)
+        name = re.sub(r"\++", "+", name).strip("+")
         return name
     
     def normalize_uri(self, uri: str) -> str:
@@ -56,8 +56,7 @@ class Entities(metaclass=SingletonMeta):
 
     def _build_entity_uri(self, name: str, base: str = NAMESPACES["ecodices"]) -> str:
         slug = self._normalize_entity_name(name)
-        digest = hashlib.sha1(name.encode("utf-8")).hexdigest()[:8]
-        return f"{base}{slug}-{digest}"
+        return f"{base}{slug}"
 
 
     def _load_lod(self, directory: str) -> None:

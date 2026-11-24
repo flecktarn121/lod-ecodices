@@ -1,0 +1,15 @@
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX skosmos-material: <https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/material#>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+
+SELECT DISTINCT ?manuscript ?genre ?note
+WHERE {
+    ?manuscript crm:P67_refers_to / lrm:R71_has_part ?item;
+                crm:P128i_is_carried_by / tex:TXP4_has_segment /
+                crm:P39i_was_measured_by /
+                crm:P39_measured ?material.
+    ?material crm:P2_has_type skosmos-material:parchment;
+              crm:P3_has_note ?note.
+    ?item crm:P2_has_type ?genre.
+}

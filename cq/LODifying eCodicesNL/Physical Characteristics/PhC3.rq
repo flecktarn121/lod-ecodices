@@ -1,0 +1,16 @@
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX skosmos-language: <https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/language#>
+
+SELECT (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    ?manuscript crm:P92i_was_brought_into_existence_by ?origin;
+                crm:P67_refers_to ?contentDescription.
+
+    ?origin crm:P9_consists_of ?originPart.
+    ?originPart crm:P7_took_place_at ?location.
+    ?location rdfs:seeAlso wd:Q476033.
+
+    ?contentDescription crm:P72_has_language skosmos-language:latin.
+}

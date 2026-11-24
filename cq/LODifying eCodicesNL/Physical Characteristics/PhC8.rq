@@ -1,0 +1,22 @@
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX skosmos-material: <https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/material#>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT DISTINCT ?manuscript ?note ?start_date ?end_date
+WHERE {
+    ?manuscript crm:P128i_is_carried_by / tex:TXP4_has_segment ?part;
+                crm:P92i_was_brought_into_existence_by
+                / crm:P9_consists_of ?originPart.
+
+    ?part crm:P39i_was_measured_by / crm:P39_measured ?material.
+    ?material crm:P2_has_type skosmos-material:parchment.
+    OPTIONAL { ?material crm:P3_has_note ?note. }
+
+    ?originPart crm:P183i_starts_after_the_end_of ?start_date_raw;
+                crm:P183_ends_before_the_start_of ?end_date_raw.
+
+    BIND(xsd:integer(?start_date_raw) AS ?start_date)
+    BIND(xsd:integer(?end_date_raw) AS ?end_date)
+}
+ORDER BY ASC(?start_date)

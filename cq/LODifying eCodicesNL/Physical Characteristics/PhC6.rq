@@ -1,0 +1,12 @@
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+
+SELECT ?language ?genre (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    ?manuscript crm:P67_refers_to ?contentDescription.
+    ?contentDescription lrm:R71_has_part ?item;
+                        crm:P72_has_language ?language.
+    ?item crm:P2_has_type ?genre.
+}
+GROUP BY ?language ?genre
+ORDER BY ?language DESC(?count)
