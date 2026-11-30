@@ -123,7 +123,7 @@ def main():
     else:
         logger.info("RDF validation passed.")
         logger.info("Loading knowledge graph into triple store...")
-        g.serialize(destination="ecodices.ttl", format="turtle")
-        #load_into_triple_store(g)
+        #g.serialize(destination="ecodices.ttl", format="turtle")
+        load_into_triple_store(g)
 
 if __name__ == "__main__": main()

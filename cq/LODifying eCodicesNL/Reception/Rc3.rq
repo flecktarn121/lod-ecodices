@@ -1,0 +1,50 @@
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+
+SELECT ?location ?locationLabel ?placeId
+       (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    ?manuscript rdfs:label ?title;
+                crm:P92i_was_brought_into_existence_by ?origin.
+
+    ?origin crm:P9_consists_of ?originPart.
+    ?originPart crm:P7_took_place_at ?location.
+
+    OPTIONAL { ?location rdfs:label ?locationLabel. }
+    OPTIONAL { ?location rdfs:seeAlso ?placeId. }
+
+    FILTER NOT EXISTS {
+        BIND(STR(?placeId) AS ?placeIdStr)
+
+        SERVICE <https://query.wikidata.org/sparql> {
+            VALUES ?lowCountry { wd:Q55 wd:Q31 wd:Q32 wd:Q476033 }
+
+            {
+                FILTER(REGEX(?placeIdStr,
+                    "^https?://(www\\.)?(wikidata\\.org/(entity|wiki)|www\\.wikidata\\.org/entity)/"))
+                BIND(
+                    IRI(REPLACE(?placeIdStr,
+                        "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/",
+                        "http://www.wikidata.org/entity/"))
+                    AS ?wikidataPlace)
+
+                {
+                    ?wikidataPlace wdt:P17 ?lowCountry.
+                }
+                UNION
+                {
+                    ?wikidataPlace wdt:P131+ ?parent.
+                    ?parent wdt:P17 ?lowCountry.
+                }
+                UNION
+                {
+                    FILTER(?wikidataPlace = ?lowCountry)
+                }
+            }
+        }
+    }
+}
+GROUP BY ?location ?locationLabel ?placeId
+ORDER BY DESC(?count)

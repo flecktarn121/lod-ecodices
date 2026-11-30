@@ -1,0 +1,47 @@
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+
+SELECT ?genre (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    ?manuscript crm:P16i_was_used_for ?acquisition;
+                crm:P67_refers_to / lrm:R71_has_part ?item.
+
+    ?acquisition crm:P22_transferred_title_to ?collector.
+    ?collector rdfs:seeAlso ?collectorId.
+
+    ?item crm:P2_has_type ?genre.
+
+    BIND(STR(?collectorId) AS ?collectorIdStr)
+
+    FILTER EXISTS {
+        SERVICE <https://query.wikidata.org/sparql> {
+            {
+                FILTER(REGEX(?collectorIdStr,
+                    "^https?://(www\\.)?wikidata\\.org/entity/"))
+                BIND(
+                    IRI(REPLACE(?collectorIdStr,
+                        "^https?://(www\\.)?wikidata\\.org/entity/",
+                        "http://www.wikidata.org/entity/"))
+                    AS ?wikidataCollector)
+                ?wikidataCollector wdt:P106 wd:Q3243461.
+            }
+            UNION
+            {
+                FILTER(REGEX(?collectorIdStr,
+                    "^https?://(www\\.)?viaf\\.org/(en/)?viaf/"))
+                BIND(
+                    REPLACE(?collectorIdStr,
+                        "^https?://(www\\.)?viaf\\.org/(en/)?viaf/",
+                        "")
+                    AS ?viafId)
+                ?wikidataCollector wdt:P214 ?viafId;
+                                   wdt:P106 wd:Q3243461.
+            }
+        }
+    }
+}
+GROUP BY ?genre
+ORDER BY DESC(?count)

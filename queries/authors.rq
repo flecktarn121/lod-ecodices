@@ -1,0 +1,84 @@
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+
+# NOTA sobre la federación (GraphDB / RDF4J):
+# - Cada SERVICE va en un JOIN directo con una subconsulta. Así GraphDB manda
+#   los valores en lotes (VALUES de 15 filas) en vez de una petición por fila;
+#   con OPTIONAL { SERVICE ... } o UNION manda una petición por fila y
+#   Wikidata responde 502/429.
+# - Los OPTIONAL van DENTRO del SERVICE (allí ?wd ya llega fijado por VALUES).
+# - rudof/oxigraph no envía los valores locales al SERVICE: esta consulta no
+#   funciona allí.
+
+SELECT DISTINCT ?person ?personLabel ?wd ?linkedVia ?country ?countryLabel ?originMethod
+WHERE {
+    # 1. Autores del KG local
+    {
+        SELECT DISTINCT ?person ?personLabel WHERE {
+            ?manuscript crm:P67_refers_to / lrm:R71_has_part /
+                        lrm:R28i_was_produced_by / crm:P14_carried_out_by ?person .
+            OPTIONAL { ?person rdfs:label ?personLabel . }
+        }
+    }
+
+    OPTIONAL {
+        {
+            SELECT ?person ?wd ?linkedVia ?country ?countryLabel ?originMethod WHERE {
+                # 2. Resolver ?wd para cada autor
+                {
+                    SELECT DISTINCT ?person ?wd ?linkedVia WHERE {
+                        {
+                            # 2a. Enlace directo a Wikidata (normalizado a http://www.wikidata.org/entity/Q…)
+                            ?manuscript crm:P67_refers_to / lrm:R71_has_part /
+                                        lrm:R28i_was_produced_by / crm:P14_carried_out_by ?person .
+                            ?person rdfs:seeAlso ?link .
+                            FILTER(REGEX(STR(?link), "^https?://www\\.wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
+                            BIND(IRI(CONCAT("http://www.wikidata.org/entity/", REPLACE(STR(?link), "^.*/", ""))) AS ?wd)
+                            BIND("wikidata" AS ?linkedVia)
+                        }
+                        UNION
+                        {
+                            # 2b. VIAF -> Wikidata vía P214
+                            {
+                                SELECT DISTINCT ?person ?viafNumber WHERE {
+                                    ?manuscript crm:P67_refers_to / lrm:R71_has_part /
+                                                lrm:R28i_was_produced_by / crm:P14_carried_out_by ?person .
+                                    ?person rdfs:seeAlso ?link .
+                                    FILTER(REGEX(STR(?link), "^https?://(www\\.)?viaf\\.org/(en/)?viaf/[0-9]+$"))
+                                    BIND(REPLACE(STR(?link), "^.*/", "") AS ?viafNumber)
+                                }
+                            }
+                            SERVICE <https://query.wikidata.org/sparql> {
+                                ?wd wdt:P214 ?viafNumber .
+                            }
+                            BIND("viaf" AS ?linkedVia)
+                        }
+                    }
+                }
+
+                # 3. Origen en Wikidata (citizenship; si no hay, país del lugar de nacimiento)
+                SERVICE <https://query.wikidata.org/sparql> {
+                    OPTIONAL {
+                        {
+                            ?wd wdt:P27 ?country .
+                            BIND("citizenship P27" AS ?originMethod)
+                        }
+                        UNION
+                        {
+                            FILTER NOT EXISTS { ?wd wdt:P27 [] }
+                            ?wd wdt:P19 / wdt:P17 ?country .
+                            BIND("place of birth P19 fallback" AS ?originMethod)
+                        }
+                        OPTIONAL {
+                            ?country rdfs:label ?countryLabel .
+                            FILTER(LANG(?countryLabel) = "en")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ORDER BY LCASE(STR(?personLabel))

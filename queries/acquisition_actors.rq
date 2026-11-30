@@ -1,0 +1,66 @@
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+
+# NOTA sobre la federación (GraphDB / RDF4J): ver queries/authors.rq.
+# Cada SERVICE va en JOIN directo con una subconsulta para que GraphDB agrupe
+# los valores en lotes (VALUES); los OPTIONAL van dentro del SERVICE.
+
+SELECT DISTINCT ?actor ?actorLabel ?wd ?linkedVia ?occupation ?occupationLabel
+WHERE {
+    # 1. Actores que reciben la titularidad en una adquisición
+    {
+        SELECT DISTINCT ?actor ?actorLabel WHERE {
+            ?manuscript crm:P16i_was_used_for / crm:P22_transferred_title_to ?actor .
+            OPTIONAL { ?actor rdfs:label ?actorLabel . }
+        }
+    }
+
+    OPTIONAL {
+        {
+            SELECT ?actor ?wd ?linkedVia ?occupation ?occupationLabel WHERE {
+                # 2. Resolver ?wd para cada actor
+                {
+                    SELECT DISTINCT ?actor ?wd ?linkedVia WHERE {
+                        {
+                            # 2a. Enlace directo a Wikidata (normalizado)
+                            ?manuscript crm:P16i_was_used_for / crm:P22_transferred_title_to ?actor .
+                            ?actor rdfs:seeAlso ?link .
+                            FILTER(REGEX(STR(?link), "^https?://www\\.wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
+                            BIND(IRI(CONCAT("http://www.wikidata.org/entity/", REPLACE(STR(?link), "^.*/", ""))) AS ?wd)
+                            BIND("wikidata" AS ?linkedVia)
+                        }
+                        UNION
+                        {
+                            # 2b. VIAF -> Wikidata vía P214
+                            {
+                                SELECT DISTINCT ?actor ?viafNumber WHERE {
+                                    ?manuscript crm:P16i_was_used_for / crm:P22_transferred_title_to ?actor .
+                                    ?actor rdfs:seeAlso ?link .
+                                    FILTER(REGEX(STR(?link), "^https?://(www\\.)?viaf\\.org/(en/)?viaf/[0-9]+$"))
+                                    BIND(REPLACE(STR(?link), "^.*/", "") AS ?viafNumber)
+                                }
+                            }
+                            SERVICE <https://query.wikidata.org/sparql> {
+                                ?wd wdt:P214 ?viafNumber .
+                            }
+                            BIND("viaf" AS ?linkedVia)
+                        }
+                    }
+                }
+
+                # 3. Ocupación en Wikidata
+                SERVICE <https://query.wikidata.org/sparql> {
+                    OPTIONAL {
+                        ?wd wdt:P106 ?occupation .
+                        OPTIONAL {
+                            ?occupation rdfs:label ?occupationLabel .
+                            FILTER(LANG(?occupationLabel) = "en")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ORDER BY LCASE(STR(?actorLabel))

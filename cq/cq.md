@@ -26,4 +26,4 @@
 - **Rc2**: What periods were bought by professional collectors? 
 - **Rc3**: How many manuscripts were produced elsewhere that ended up in Dutch collections? 
 - **Rc4**: Which persons and places can be identified in the reception history of a manuscript (owners, annotators, buyers, collectors), and what types of social networks become visible when these data are connected? \todo{MvE: this is from the case study, can we break this one up into atomic parts? What is the difference between collectors and professional collectors? (the first two questions came from the list created by Irene and Mariken earlier)}
-5 What is the gender distribution across the different reception roles in the low countries and other countries? 
+- **Rc5**: What is the gender distribution across the different reception roles in the low countries and other countries? 
