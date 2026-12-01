@@ -1,0 +1,25 @@
+# CR09: How are the decoration elements distributed over books in different languages?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+
+SELECT ?language ?decorationType
+       (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    {
+        SELECT DISTINCT ?language ?decorationType ?manuscript
+        WHERE {
+            ?manuscript crm:P67_refers_to ?contentDescription.
+            ?contentDescription crm:P72_has_language ?language.
+
+            ?manuscript crm:P128i_is_carried_by /
+                        tex:TXP4_has_segment /
+                        crm:P65_shows_visual_item /
+                        crm:P106_is_composed_of ?decorativeElement.
+
+            ?decorativeElement crm:P2_has_type ?decorationType.
+        }
+    }
+}
+GROUP BY ?language ?decorationType
+ORDER BY DESC(?count) ?language ?decorationType

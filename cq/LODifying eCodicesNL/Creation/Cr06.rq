@@ -1,0 +1,37 @@
+# CR06: What proportion of manuscripts were decorated or not decorated?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+
+SELECT ?decorationStatus 
+       ((100.0 * ?count) / ?total AS ?percentage)
+WHERE {
+    {
+        SELECT ?decorationStatus (COUNT(DISTINCT ?manuscript) AS ?count)
+        WHERE {
+            ?manuscript a crm:E31_Document.
+
+            BIND(
+                IF(
+                    EXISTS {
+                        ?manuscript crm:P128i_is_carried_by /
+                                    tex:TXP4_has_segment /
+                                    crm:P65_shows_visual_item ?decoration.
+
+                        ?decoration a crm:E36_Visual_Item.
+                    },
+                    "Contains Decoration",
+                    "No Decoration"
+                ) AS ?decorationStatus
+            )
+        }
+        GROUP BY ?decorationStatus
+    }
+    {
+        SELECT (COUNT(DISTINCT ?allManuscript) AS ?total)
+        WHERE {
+            ?allManuscript a crm:E31_Document.
+        }
+    }
+}
+ORDER BY ?decorationStatus

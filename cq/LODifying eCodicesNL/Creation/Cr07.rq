@@ -1,0 +1,27 @@
+# CR07: Which decoration elements occur in combination with each other?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+
+SELECT ?type1 ?type2
+       (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    {
+        SELECT DISTINCT ?manuscript ?type1 ?type2
+        WHERE {
+            ?manuscript crm:P128i_is_carried_by /
+                        tex:TXP4_has_segment /
+                        crm:P65_shows_visual_item /
+                        crm:P106_is_composed_of ?element1,
+                                               ?element2.
+
+            ?element1 crm:P2_has_type ?type1.
+            ?element2 crm:P2_has_type ?type2.
+
+            FILTER(?element1 != ?element2)
+            FILTER(STR(?type1) < STR(?type2))
+        }
+    }
+}
+GROUP BY ?type1 ?type2
+ORDER BY DESC(?count) ?type1 ?type2

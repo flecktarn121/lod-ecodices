@@ -1,0 +1,19 @@
+# CR05: How many manuscripts survive in their original bindings?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+
+SELECT (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    {
+        SELECT ?manuscript
+        WHERE {
+            ?manuscript crm:P128i_is_carried_by /
+                        crm:P198i_is_held_or_supported_by /
+                        crm:P94i_was_created_by ?binding.
+
+            ?binding a crm:E65_Creation.
+        }
+        GROUP BY ?manuscript
+        HAVING (COUNT(DISTINCT ?binding) = 1)
+    }
+}

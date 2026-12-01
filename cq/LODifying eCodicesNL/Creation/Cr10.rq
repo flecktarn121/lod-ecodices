@@ -1,0 +1,29 @@
+# CR10: How are the decoration elements distributed over different regions?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?originRegion ?decorationType
+       (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    {
+        SELECT DISTINCT ?originRegion ?decorationType ?manuscript
+        WHERE {
+            ?manuscript crm:P92i_was_brought_into_existence_by ?origin.
+
+            ?origin crm:P9_consists_of ?originPart.
+            ?originPart crm:P7_took_place_at ?location.
+            ?location rdfs:label ?originRegion.
+
+            ?manuscript crm:P128i_is_carried_by /
+                        tex:TXP4_has_segment /
+                        crm:P65_shows_visual_item /
+                        crm:P106_is_composed_of ?decorativeElement.
+
+            ?decorativeElement crm:P2_has_type ?decorationType.
+        }
+    }
+}
+GROUP BY ?originRegion ?decorationType
+ORDER BY DESC(?count) ?originRegion ?decorationType

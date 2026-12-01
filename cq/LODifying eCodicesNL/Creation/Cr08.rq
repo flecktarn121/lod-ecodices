@@ -1,0 +1,27 @@
+# CR08: How are the decoration elements distributed across the different genres?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+
+SELECT ?genre ?decorationType
+       (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    {
+        SELECT DISTINCT ?genre ?decorationType ?manuscript
+        WHERE {
+            ?manuscript crm:P67_refers_to /
+                        lrm:R71_has_part /
+                        crm:P2_has_type ?genre.
+
+            ?manuscript crm:P128i_is_carried_by /
+                        tex:TXP4_has_segment /
+                        crm:P65_shows_visual_item /
+                        crm:P106_is_composed_of ?decorativeElement.
+
+            ?decorativeElement crm:P2_has_type ?decorationType.
+        }
+    }
+}
+GROUP BY ?genre ?decorationType
+ORDER BY DESC(?count) ?genre ?decorationType

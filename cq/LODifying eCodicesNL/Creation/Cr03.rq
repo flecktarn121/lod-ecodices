@@ -1,0 +1,15 @@
+# CR03: How many manuscripts have data about their illuminators?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+
+SELECT (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    ?manuscript crm:P128i_is_carried_by /
+                tex:TXP4_has_segment /
+                crm:P65_shows_visual_item /
+                crm:P94i_was_created_by ?embellishment.
+
+    ?embellishment crm:P2_has_type "Illuminator";
+                   crm:P14_carried_out_by ?person.
+}
