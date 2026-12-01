@@ -1,3 +1,5 @@
+#Rc03: How many manuscripts were produced elsewhere that ended up in Dutch collections?
+
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
