@@ -1,18 +1,49 @@
-#Or02: How many of the manuscripts produced in the low countries are Dutch? 
+#Or02: How many of the manuscripts produced in the low countries are Dutch?
 
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX skosmos-language: <https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/language#>
 
 SELECT (COUNT(DISTINCT ?manuscript) AS ?count)
 WHERE {
-    ?manuscript crm:P92i_was_brought_into_existence_by ?origin;
-                crm:P67_refers_to ?contentDescription.
+    ?manuscript crm:P67_refers_to / crm:P72_has_language skosmos-language:dutch .
 
-    ?origin crm:P9_consists_of ?originPart.
-    ?originPart crm:P7_took_place_at ?location.
-    ?location rdfs:seeAlso wd:Q476033.
+    {
+        SELECT DISTINCT ?manuscript ?wd WHERE {
+            ?manuscript crm:P92i_was_brought_into_existence_by / crm:P9_consists_of /
+                        crm:P7_took_place_at / rdfs:seeAlso ?link .
+            FILTER(REGEX(STR(?link), "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
+            BIND(IRI(CONCAT("http://www.wikidata.org/entity/", REPLACE(STR(?link), "^.*/", ""))) AS ?wd)
+        }
+    }
 
-    ?contentDescription crm:P72_has_language skosmos-language:dutch.
+    {
+        SELECT DISTINCT ?wd WHERE {
+            {
+                SELECT DISTINCT ?wd WHERE {
+                    [] crm:P92i_was_brought_into_existence_by / crm:P9_consists_of /
+                       crm:P7_took_place_at / rdfs:seeAlso ?link .
+                    FILTER(REGEX(STR(?link), "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
+                    BIND(IRI(CONCAT("http://www.wikidata.org/entity/", REPLACE(STR(?link), "^.*/", ""))) AS ?wd)
+                }
+            }
+            SERVICE <https://query.wikidata.org/sparql> {
+                VALUES ?lowCountry { wd:Q55 wd:Q29999 wd:Q31 wd:Q32 wd:Q1031430 }
+                {
+                    ?wd wdt:P17 ?lowCountry .
+                }
+                UNION
+                {
+                    FILTER NOT EXISTS { ?wd wdt:P17 [] }
+                    ?wd wdt:P131+ / wdt:P17 ?lowCountry .
+                }
+                UNION
+                {
+                    ?wd wdt:P361* wd:Q476033 .
+                }
+            }
+        }
+    }
 }

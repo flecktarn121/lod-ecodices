@@ -8,43 +8,42 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 SELECT ?start_date ?end_date (COUNT(DISTINCT ?manuscript) AS ?count)
 WHERE {
-    ?manuscript crm:P16i_was_used_for ?acquisition;
-                crm:P92i_was_brought_into_existence_by ?origin.
-
-    ?acquisition crm:P22_transferred_title_to ?collector.
-    ?collector rdfs:seeAlso ?collectorId.
-
-    ?origin crm:P9_consists_of ?originPart.
-    ?originPart crm:P183i_starts_after_the_end_of ?start_date_raw;
-                crm:P183_ends_before_the_start_of ?end_date_raw.
-
+    ?manuscript crm:P16i_was_used_for / crm:P22_transferred_title_to ?actor ;
+                crm:P92i_was_brought_into_existence_by / crm:P9_consists_of ?originPart .
+    ?originPart crm:P183i_starts_after_the_end_of ?start_date_raw ;
+                crm:P183_ends_before_the_start_of ?end_date_raw .
     BIND(xsd:integer(?start_date_raw) AS ?start_date)
     BIND(xsd:integer(?end_date_raw) AS ?end_date)
-    BIND(STR(?collectorId) AS ?collectorIdStr)
 
-    FILTER EXISTS {
-        SERVICE <https://query.wikidata.org/sparql> {
+    {
+        SELECT DISTINCT ?actor WHERE {
             {
-                FILTER(REGEX(?collectorIdStr,
-                    "^https?://(www\\.)?wikidata\\.org/entity/"))
-                BIND(
-                    IRI(REPLACE(?collectorIdStr,
-                        "^https?://(www\\.)?wikidata\\.org/entity/",
-                        "http://www.wikidata.org/entity/"))
-                    AS ?wikidataCollector)
-                ?wikidataCollector wdt:P106 wd:Q3243461.
+                SELECT DISTINCT ?actor ?wd WHERE {
+                    {
+                        ?manuscript crm:P16i_was_used_for / crm:P22_transferred_title_to ?actor .
+                        ?actor rdfs:seeAlso ?link .
+                        FILTER(REGEX(STR(?link), "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
+                        BIND(IRI(CONCAT("http://www.wikidata.org/entity/", REPLACE(STR(?link), "^.*/", ""))) AS ?wd)
+                    }
+                    UNION
+                    {
+                        {
+                            SELECT DISTINCT ?actor ?viafNumber WHERE {
+                                ?manuscript crm:P16i_was_used_for / crm:P22_transferred_title_to ?actor .
+                                ?actor rdfs:seeAlso ?link .
+                                FILTER(REGEX(STR(?link), "^https?://(www\\.)?viaf\\.org/(en/)?viaf/[0-9]+$"))
+                                BIND(REPLACE(STR(?link), "^.*/", "") AS ?viafNumber)
+                            }
+                        }
+                        SERVICE <https://query.wikidata.org/sparql> {
+                            ?wd wdt:P214 ?viafNumber .
+                        }
+                    }
+                }
             }
-            UNION
-            {
-                FILTER(REGEX(?collectorIdStr,
-                    "^https?://(www\\.)?viaf\\.org/(en/)?viaf/"))
-                BIND(
-                    REPLACE(?collectorIdStr,
-                        "^https?://(www\\.)?viaf\\.org/(en/)?viaf/",
-                        "")
-                    AS ?viafId)
-                ?wikidataCollector wdt:P214 ?viafId;
-                                   wdt:P106 wd:Q3243461.
+
+            SERVICE <https://query.wikidata.org/sparql> {
+                ?wd wdt:P106 wd:Q3243461 .
             }
         }
     }
