@@ -1,0 +1,26 @@
+region,role,genderName,count
+Low Countries,Author,male,73
+Low Countries,Author,unknown,19
+Low Countries,Author,female,2
+Low Countries,Decorator (unspecified),male,5
+Low Countries,Illuminator,unknown,3
+Low Countries,Illuminator,male,1
+Low Countries,Later hand,unknown,1
+Low Countries,Later hand,male,1
+Low Countries,Original scribe,male,15
+Low Countries,Original scribe,unknown,4
+Low Countries,Penwork decorator,unknown,1
+Low Countries,Scribe (colophon),unknown,14
+Low Countries,Translator,male,4
+Low Countries,Translator,unknown,3
+Other countries,Author,male,68
+Other countries,Author,unknown,17
+Other countries,Author,female,1
+Other countries,Illuminator,unknown,5
+Other countries,Illuminator,male,1
+Other countries,Later hand,male,9
+Other countries,Original scribe,male,26
+Other countries,Original scribe,unknown,3
+Other countries,Original scribe,female,1
+Other countries,Scribe (colophon),unknown,5
+Other countries,Translator,male,4

@@ -1,20 +1,23 @@
 from rdflib import RDF, RDFS, XSD, Graph, URIRef, Literal
 import xml.etree.ElementTree as ET
-from model.person import Person
+from model.hand_note_creation import HandNoteCreation
 from model.locus import Locus
 from model.skosmos import Skosmos
 from namespaces import NAMESPACES
 from .element import ManuscriptElement
 
 class HandNote(ManuscriptElement):
-    def __init__(self, id: str, element: ET.Element, graph: Graph) -> None:
+    def __init__(self, id: str, element: ET.Element, graph: Graph, persons: list[ET.Element] = None) -> None:
         super(HandNote, self).__init__(id, graph)
         self.script = ""
         self.hand_note = ""
         self.locus: list[Locus] = [] 
         self.locus_text = ""
-        self.authors: list[Person] = []
+        # People of the HandDesc (scribes, owners...), with their role and status
+        self.creations: list[HandNoteCreation] = []
         self.process_hand_note(element)
+        for index, person in enumerate(persons or [], start=1):
+            self.creations.append(HandNoteCreation(f"{self.identifier}-creation_{index}", person, self.rdf_graph))
     
     def process_hand_note(self, hand_note: ET.Element = None) -> None:
         self.script = hand_note.findtext(".//cmdp:script", namespaces=NAMESPACES) or ""
@@ -51,5 +54,8 @@ class HandNote(ManuscriptElement):
 
         for locus in self.locus:
             g.add((hand_note_node, URIRef(base=NAMESPACES["crm"], value="P43_has_dimension"), locus.generate_rdf(g)))
+
+        for creation in self.creations:
+            g.add((hand_note_node, URIRef(base=NAMESPACES["crm"], value="P94i_was_created_by"), creation.generate_rdf(g)))
 
         return hand_note_node

@@ -1,0 +1,156 @@
+#Mk01: What is the gender distribution across the different creator roles in the low countries and other countries?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+
+# Low Countries check as in Origin/Or01.rq; gender (wdt:P21) from Wikidata via a
+# direct Wikidata link or VIAF (wdt:P214), as in queries/authors.rq. People without
+# a link or without P21 are counted as "unknown". Only manuscripts with an origin.
+
+SELECT ?region ?role ?genderName (COUNT(DISTINCT ?person) AS ?count)
+WHERE {
+    {
+        SELECT DISTINCT ?manuscript ?person ?role WHERE {
+            {
+                # Author of the text, or scribe when the authorship has a role
+                ?manuscript crm:P67_refers_to / lrm:R71_has_part / lrm:R28i_was_produced_by ?event .
+                ?event crm:P14_carried_out_by ?person .
+                OPTIONAL { ?event bf:role ?authorshipRole . }
+                BIND(COALESCE(?authorshipRole, "Author") AS ?role)
+            }
+            UNION
+            {
+                ?manuscript crm:P67_refers_to / lrm:R71_has_part / crm:P108i_was_produced_by / crm:P14_carried_out_by ?person .
+                BIND("Translator" AS ?role)
+            }
+            UNION
+            {
+                # People named in colophons (owners and dedicatees are not makers)
+                ?manuscript crm:P67_refers_to / lrm:R71_has_part / lrm:R77_accompanies_or_complements /
+                            crm:P94i_was_created_by ?event .
+                ?event crm:P14_carried_out_by ?person .
+                OPTIONAL { ?event bf:role ?colophonRole . }
+                FILTER(!BOUND(?colophonRole) || ?colophonRole NOT IN ("Owner", "Dedicatee"))
+                BIND(CONCAT(COALESCE(?colophonRole, "Unknown"), " (colophon)") AS ?role)
+            }
+            UNION
+            {
+                ?manuscript crm:P128i_is_carried_by / tex:TXP4_has_segment / crm:P65_shows_visual_item /
+                            crm:P94i_was_created_by ?event .
+                ?event crm:P14_carried_out_by ?person .
+                OPTIONAL { ?event crm:P2_has_type ?embellishmentType . }
+                BIND(COALESCE(?embellishmentType, "Decorator (unspecified)") AS ?role)
+            }
+            UNION
+            {
+                ?manuscript crm:P128i_is_carried_by / crm:P198i_is_held_or_supported_by /
+                            crm:P94i_was_created_by ?event .
+                ?event crm:P14_carried_out_by ?person .
+                OPTIONAL { ?event bf:role ?bindingRole . }
+                BIND(COALESCE(?bindingRole, "Binder") AS ?role)
+            }
+            FILTER EXISTS { ?person rdfs:label | rdfs:seeAlso [] }  # only identifiable people
+        }
+    }
+
+    {
+        SELECT ?manuscript ?region WHERE {
+            {
+                SELECT DISTINCT ?manuscript WHERE {
+                    ?manuscript crm:P92i_was_brought_into_existence_by / crm:P9_consists_of [] .
+                }
+            }
+            OPTIONAL {
+                {
+                    SELECT DISTINCT ?manuscript WHERE {
+                        {
+                            SELECT DISTINCT ?manuscript ?wd WHERE {
+                                ?manuscript crm:P92i_was_brought_into_existence_by / crm:P9_consists_of /
+                                            crm:P7_took_place_at / rdfs:seeAlso ?link .
+                                FILTER(REGEX(STR(?link), "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
+                                BIND(IRI(CONCAT("http://www.wikidata.org/entity/", REPLACE(STR(?link), "^.*/", ""))) AS ?wd)
+                            }
+                        }
+                        {
+                            SELECT DISTINCT ?wd WHERE {
+                                {
+                                    SELECT DISTINCT ?wd WHERE {
+                                        [] crm:P92i_was_brought_into_existence_by / crm:P9_consists_of /
+                                           crm:P7_took_place_at / rdfs:seeAlso ?link .
+                                        FILTER(REGEX(STR(?link), "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
+                                        BIND(IRI(CONCAT("http://www.wikidata.org/entity/", REPLACE(STR(?link), "^.*/", ""))) AS ?wd)
+                                    }
+                                }
+                                SERVICE <https://query.wikidata.org/sparql> {
+                                    VALUES ?lowCountry { wd:Q55 wd:Q29999 wd:Q31 wd:Q32 wd:Q1031430 }
+                                    {
+                                        ?wd wdt:P17 ?lowCountry .
+                                    }
+                                    UNION
+                                    {
+                                        FILTER NOT EXISTS { ?wd wdt:P17 [] }
+                                        ?wd wdt:P131+ / wdt:P17 ?lowCountry .
+                                    }
+                                    UNION
+                                    {
+                                        ?wd wdt:P361* wd:Q476033 .
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                BIND(true AS ?isLowCountry)
+            }
+            BIND(IF(BOUND(?isLowCountry), "Low Countries", "Other countries") AS ?region)
+        }
+    }
+
+    OPTIONAL {
+        {
+            SELECT ?person ?gender ?genderLabel WHERE {
+                {
+                    SELECT DISTINCT ?person ?wd WHERE {
+                        {
+                            [] (crm:P67_refers_to / lrm:R71_has_part / (lrm:R28i_was_produced_by | crm:P108i_was_produced_by | lrm:R77_accompanies_or_complements / crm:P94i_was_created_by) / crm:P14_carried_out_by) |
+                               (crm:P128i_is_carried_by / ((tex:TXP4_has_segment / crm:P65_shows_visual_item) | crm:P198i_is_held_or_supported_by) / crm:P94i_was_created_by / crm:P14_carried_out_by) ?person .
+                            ?person rdfs:seeAlso ?link .
+                            FILTER(REGEX(STR(?link), "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
+                            BIND(IRI(CONCAT("http://www.wikidata.org/entity/", REPLACE(STR(?link), "^.*/", ""))) AS ?wd)
+                        }
+                        UNION
+                        {
+                            {
+                                SELECT DISTINCT ?person ?viafNumber WHERE {
+                                    [] (crm:P67_refers_to / lrm:R71_has_part / (lrm:R28i_was_produced_by | crm:P108i_was_produced_by | lrm:R77_accompanies_or_complements / crm:P94i_was_created_by) / crm:P14_carried_out_by) |
+                               (crm:P128i_is_carried_by / ((tex:TXP4_has_segment / crm:P65_shows_visual_item) | crm:P198i_is_held_or_supported_by) / crm:P94i_was_created_by / crm:P14_carried_out_by) ?person .
+                                    ?person rdfs:seeAlso ?link .
+                                    FILTER(REGEX(STR(?link), "^https?://(www\\.)?viaf\\.org/(en/)?viaf/[0-9]+$"))
+                                    BIND(REPLACE(STR(?link), "^.*/", "") AS ?viafNumber)
+                                }
+                            }
+                            SERVICE <https://query.wikidata.org/sparql> {
+                                ?wd wdt:P214 ?viafNumber .
+                            }
+                        }
+                    }
+                }
+                SERVICE <https://query.wikidata.org/sparql> {
+                    ?wd wdt:P21 ?gender .
+                    OPTIONAL {
+                        ?gender rdfs:label ?genderLabel .
+                        FILTER(LANG(?genderLabel) = "en")
+                    }
+                }
+            }
+        }
+    }
+    BIND(COALESCE(?genderLabel, IF(BOUND(?gender), STR(?gender), "unknown")) AS ?genderName)
+}
+GROUP BY ?region ?role ?genderName
+ORDER BY ?region ?role DESC(?count)

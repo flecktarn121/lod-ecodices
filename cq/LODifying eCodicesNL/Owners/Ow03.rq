@@ -1,0 +1,44 @@
+#Ow03: Is there a relationship between the presence of ownership marks and the level of decoration?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
+
+# Level of decoration = number of distinct decorative elements of the manuscript
+# (0 = no decoration).
+
+SELECT ?ownershipStatus ?decorationLevel (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    {
+        SELECT ?manuscript ?ownershipStatus (COUNT(DISTINCT ?decorativeElement) AS ?decorationLevel)
+        WHERE {
+            ?manuscript a crm:E31_Document .
+
+            OPTIONAL {
+                ?manuscript crm:P128i_is_carried_by /
+                            tex:TXP4_has_segment /
+                            crm:P65_shows_visual_item /
+                            crm:P106_is_composed_of ?decorativeElement .
+            }
+
+            BIND(
+                IF(
+                    EXISTS {
+                        ?manuscript crm:P67_refers_to / lrm:R71_has_part /
+                                    lrm:R77_accompanies_or_complements /
+                                    crm:P94i_was_created_by ?colophonCreation .
+                        ?colophonCreation crm:P2_has_type "Named in manuscript" ;
+                                          bf:role ?role .
+                        FILTER(?role IN ("Owner", "Dedicatee"))
+                    },
+                    "Ownership marks",
+                    "No ownership marks"
+                ) AS ?ownershipStatus
+            )
+        }
+        GROUP BY ?manuscript ?ownershipStatus
+    }
+}
+GROUP BY ?ownershipStatus ?decorationLevel
+ORDER BY ?ownershipStatus ASC(?decorationLevel)

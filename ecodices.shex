@@ -154,7 +154,15 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
     crm:P3_has_note xsd:string?; 
     crm:P43_has_dimension @:Locus{0,2};
     rdfs:comment xsd:string?; #locus
-    crm:P105_right_held_by @:Person*;  
+    crm:P94i_was_created_by @:HandNoteCreation*;
+}
+
+:HandNoteCreation {
+    a [crm:E65_Creation];
+    crm:P2_has_type ["Annotator" "Scribe" "Owner" "Collective" "Unknown"]?;
+    crm:P14_carried_out_by @:Person?;  
+    crm:P1_is_identified_by xsd:string?; #Name present in this manuscript
+    bf:status ["Named in manuscript" "Attributed"]?;
 }
 
 :MusicNotation {

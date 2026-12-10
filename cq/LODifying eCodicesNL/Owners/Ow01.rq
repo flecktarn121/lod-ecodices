@@ -1,0 +1,27 @@
+#Ow01: How many manuscripts have ownership marks?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
+
+SELECT ?ownershipStatus (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    ?manuscript a crm:E31_Document .
+
+    BIND(
+        IF(
+            EXISTS {
+                ?manuscript crm:P67_refers_to / lrm:R71_has_part /
+                            lrm:R77_accompanies_or_complements /
+                            crm:P94i_was_created_by ?colophonCreation .
+                ?colophonCreation crm:P2_has_type "Named in manuscript" ;
+                                  bf:role ?role .
+                FILTER(?role IN ("Owner", "Dedicatee"))
+            },
+            "Ownership marks",
+            "No ownership marks"
+        ) AS ?ownershipStatus
+    )
+}
+GROUP BY ?ownershipStatus
+ORDER BY ?ownershipStatus

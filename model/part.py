@@ -28,8 +28,13 @@ class Part(ManuscriptElement):
         if support_description is not None:
             self.support_description = SupportDescription(self.identifier + "-support_description", support_description, self.rdf_graph)
 
-        for hand in part.findall(".//cmdp:HandNote", namespaces=NAMESPACES): 
-            self.hand_note.append(HandNote(self.identifier + f"-hand_note_{len(self.hand_note)+1}", hand , self.rdf_graph))
+        for hand_desc in part.findall("cmdp:HandDesc", namespaces=NAMESPACES):
+            # The people (scribes, owners...) are siblings of the HandNotes in the HandDesc:
+            # they are attached to the first HandNote
+            persons = hand_desc.findall("cmdp:Person", namespaces=NAMESPACES)
+            for index, hand in enumerate(hand_desc.findall("cmdp:HandNote", namespaces=NAMESPACES)):
+                self.hand_note.append(HandNote(self.identifier + f"-hand_note_{len(self.hand_note)+1}", hand, self.rdf_graph,
+                                               persons if index == 0 else None))
 
         music_notation = part.find(".//cmdp:MusicNotation", namespaces=NAMESPACES)
         if music_notation is not None:

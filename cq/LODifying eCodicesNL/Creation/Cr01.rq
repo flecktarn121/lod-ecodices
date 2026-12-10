@@ -1,0 +1,62 @@
+#Cr01: Which people were involved in the making of the manuscript and how were they related to each other/where were they?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
+
+# One row per manuscript / person / role, with the origin place of the manuscript.
+# People are related to each other through the manuscripts they worked on together.
+
+SELECT DISTINCT ?manuscript ?manuscriptLabel ?person ?personLabel ?role ?location ?locationLabel
+WHERE {
+    {
+        # Author of the text, or scribe when the authorship has a role
+        ?manuscript crm:P67_refers_to / lrm:R71_has_part / lrm:R28i_was_produced_by ?event .
+        ?event crm:P14_carried_out_by ?person .
+        OPTIONAL { ?event bf:role ?authorshipRole . }
+        BIND(COALESCE(?authorshipRole, "Author") AS ?role)
+    }
+    UNION
+    {
+        ?manuscript crm:P67_refers_to / lrm:R71_has_part / crm:P108i_was_produced_by / crm:P14_carried_out_by ?person .
+        BIND("Translator" AS ?role)
+    }
+    UNION
+    {
+        # People named in colophons (owners and dedicatees are not makers)
+        ?manuscript crm:P67_refers_to / lrm:R71_has_part / lrm:R77_accompanies_or_complements /
+                    crm:P94i_was_created_by ?event .
+        ?event crm:P14_carried_out_by ?person .
+        OPTIONAL { ?event bf:role ?colophonRole . }
+        FILTER(!BOUND(?colophonRole) || ?colophonRole NOT IN ("Owner", "Dedicatee"))
+        BIND(CONCAT(COALESCE(?colophonRole, "Unknown"), " (colophon)") AS ?role)
+    }
+    UNION
+    {
+        ?manuscript crm:P128i_is_carried_by / tex:TXP4_has_segment / crm:P65_shows_visual_item /
+                    crm:P94i_was_created_by ?event .
+        ?event crm:P14_carried_out_by ?person .
+        OPTIONAL { ?event crm:P2_has_type ?embellishmentType . }
+        BIND(COALESCE(?embellishmentType, "Decorator (unspecified)") AS ?role)
+    }
+    UNION
+    {
+        ?manuscript crm:P128i_is_carried_by / crm:P198i_is_held_or_supported_by /
+                    crm:P94i_was_created_by ?event .
+        ?event crm:P14_carried_out_by ?person .
+        OPTIONAL { ?event bf:role ?bindingRole . }
+        BIND(COALESCE(?bindingRole, "Binder") AS ?role)
+    }
+
+    FILTER EXISTS { ?person rdfs:label | rdfs:seeAlso [] }  # only identifiable people
+
+    OPTIONAL { ?manuscript rdfs:label ?manuscriptLabel . }
+    OPTIONAL { ?person rdfs:label ?personLabel . }
+    OPTIONAL {
+        ?manuscript crm:P92i_was_brought_into_existence_by / crm:P9_consists_of / crm:P7_took_place_at ?location .
+        OPTIONAL { ?location rdfs:label ?locationLabel . }
+    }
+}
+ORDER BY ?manuscript ?role ?personLabel

@@ -1,0 +1,37 @@
+#Rc06: Which persons and places can be identified in the reception history of a manuscript (owners, annotators, buyers, collectors), and what types of social networks become visible when these data are connected?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
+
+# One row per manuscript / person / reception role (an edge list for the network),
+# with the person's external link and the current place and repository of the manuscript.
+
+SELECT DISTINCT ?manuscript ?manuscriptLabel ?person ?personLabel ?personLink ?role ?settlement ?repository
+WHERE {
+    {
+        ?manuscript crm:P17i_motivated ?event .
+        ?event crm:P29_custody_received_by ?person .
+        OPTIONAL { ?event crm:P2_has_type ?provenanceType . }
+        BIND(CONCAT("Provenance: ", COALESCE(?provenanceType, "unspecified")) AS ?role)
+    }
+    UNION
+    {
+        ?manuscript crm:P16i_was_used_for ?event .
+        ?event crm:P22_transferred_title_to ?person .
+        OPTIONAL { ?event crm:P2_has_type ?acquisitionType . }
+        BIND(CONCAT("Acquisition: ", COALESCE(?acquisitionType, "unspecified")) AS ?role)
+    }
+
+    FILTER EXISTS { ?person rdfs:label | rdfs:seeAlso [] }  # only identifiable people
+
+    OPTIONAL { ?manuscript rdfs:label ?manuscriptLabel . }
+    OPTIONAL { ?person rdfs:label ?personLabel . }
+    OPTIONAL { ?person rdfs:seeAlso ?personLink . }
+    OPTIONAL {
+        ?manuscript crm:P54_has_current_permanent_location ?currentLocation .
+        OPTIONAL { ?currentLocation bf:place ?settlement . }
+        OPTIONAL { ?currentLocation bf:physicalLocation ?repository . }
+    }
+}
+ORDER BY ?personLabel ?manuscript ?role

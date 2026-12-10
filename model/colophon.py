@@ -10,7 +10,7 @@ class Colophon(ManuscriptElement):
         super(Colophon, self).__init__(f'{id}', graph)
         self.dimensions: list[Locus] = []
         self.col_text = ""
-        self.creation: ColophonCreation = None
+        self.creations: list[ColophonCreation] = []
 
         self.processColophon(root)
     
@@ -25,9 +25,9 @@ class Colophon(ManuscriptElement):
         col_text = colophon.findtext(".//cmdp:colText", namespaces=NAMESPACES)
         self.col_text = (col_text or "") if col_text else ""
 
-        creation_element = colophon.find(".//cmdp:Person", namespaces=NAMESPACES)
-        if creation_element is not None:
-            self.creation = ColophonCreation(f"{self.identifier}-creation", creation_element, self.rdf_graph)
+        for index, creation_element in enumerate(colophon.findall(".//cmdp:Person", namespaces=NAMESPACES), start=1):
+            suffix = "-creation" if index == 1 else f"-creation_{index}"
+            self.creations.append(ColophonCreation(f"{self.identifier}{suffix}", creation_element, self.rdf_graph))
 
     def generate_rdf(self, g: Graph) -> Graph:
         colophon_node = URIRef(f"{self.identifier}")
@@ -41,7 +41,7 @@ class Colophon(ManuscriptElement):
             has_note = URIRef(base=NAMESPACES["crm"], value="P3_has_note")
             g.add((colophon_node, has_note, Literal(self.col_text, datatype=XSD.string)))
         
-        if self.creation:
-            g.add((colophon_node, URIRef(base=NAMESPACES["crm"], value="P94i_was_created_by"), self.creation.generate_rdf(g)))
+        for creation in self.creations:
+            g.add((colophon_node, URIRef(base=NAMESPACES["crm"], value="P94i_was_created_by"), creation.generate_rdf(g)))
 
         return colophon_node

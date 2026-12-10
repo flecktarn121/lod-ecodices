@@ -1,0 +1,19 @@
+region,role,genderName,count
+Low Countries,Acquisition: Auctioneer,male,1
+Low Countries,Acquisition: Former owner,unknown,16
+Low Countries,Acquisition: Former owner,male,10
+Low Countries,Acquisition: unspecified,unknown,2
+Low Countries,Acquisition: unspecified,male,1
+Low Countries,Provenance: Former owner,male,8
+Low Countries,Provenance: Former owner,unknown,2
+Low Countries,Provenance: unspecified,unknown,4
+Low Countries,Provenance: unspecified,male,1
+Other countries,Acquisition: Former owner,unknown,18
+Other countries,Acquisition: Former owner,male,8
+Other countries,Acquisition: unspecified,unknown,5
+Other countries,Acquisition: unspecified,male,2
+Other countries,Acquisition: unspecified,female,1
+Other countries,Provenance: Annotator,male,1
+Other countries,Provenance: Annotator,unknown,1
+Other countries,Provenance: Auctioneer,male,1
+Other countries,Provenance: Former owner,male,10

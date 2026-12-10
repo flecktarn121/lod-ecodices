@@ -1,2 +1,17 @@
 #Cr04: How many manuscripts have data about their original owners or patrons?
-#TODO
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
+
+# Original owners or patrons = people named in a colophon as Owner or Dedicatee.
+
+SELECT (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    ?manuscript crm:P67_refers_to / lrm:R71_has_part /
+                lrm:R77_accompanies_or_complements /
+                crm:P94i_was_created_by ?colophonCreation .
+    ?colophonCreation bf:role ?role ;
+                      crm:P14_carried_out_by ?person .
+    FILTER(?role IN ("Owner", "Dedicatee"))
+}

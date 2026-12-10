@@ -1,0 +1,35 @@
+#Ow02: In which region/period are the manuscript with owner marks created?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?location ?locationLabel ?start_date ?end_date (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    {
+        SELECT DISTINCT ?manuscript WHERE {
+            ?manuscript crm:P67_refers_to / lrm:R71_has_part /
+                        lrm:R77_accompanies_or_complements /
+                        crm:P94i_was_created_by ?colophonCreation .
+            ?colophonCreation crm:P2_has_type "Named in manuscript" ;
+                              bf:role ?role .
+            FILTER(?role IN ("Owner", "Dedicatee"))
+        }
+    }
+
+    ?manuscript crm:P92i_was_brought_into_existence_by / crm:P9_consists_of ?originPart .
+
+    OPTIONAL {
+        ?originPart crm:P7_took_place_at ?location .
+        OPTIONAL { ?location rdfs:label ?locationLabel . }
+    }
+    OPTIONAL { ?originPart crm:P183i_starts_after_the_end_of ?start_date_raw . }
+    OPTIONAL { ?originPart crm:P183_ends_before_the_start_of ?end_date_raw . }
+
+    BIND(xsd:integer(?start_date_raw) AS ?start_date)
+    BIND(xsd:integer(?end_date_raw) AS ?end_date)
+}
+GROUP BY ?location ?locationLabel ?start_date ?end_date
+ORDER BY ?locationLabel ASC(?start_date) ASC(?end_date)

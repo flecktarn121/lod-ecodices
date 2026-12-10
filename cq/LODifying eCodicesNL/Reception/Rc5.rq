@@ -1,0 +1,36 @@
+#Rc05: Is there a relation between the presence of decoration and statements of ownership?
+
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+
+# Statement of ownership = a provenance or acquisition of type "Former owner".
+
+SELECT ?decorationStatus ?ownershipStatus (COUNT(DISTINCT ?manuscript) AS ?count)
+WHERE {
+    ?manuscript a crm:E31_Document .
+
+    BIND(
+        IF(
+            EXISTS {
+                ?manuscript crm:P128i_is_carried_by / tex:TXP4_has_segment /
+                            crm:P65_shows_visual_item ?decoration .
+                ?decoration a crm:E36_Visual_Item .
+            },
+            "Contains Decoration",
+            "No Decoration"
+        ) AS ?decorationStatus
+    )
+
+    BIND(
+        IF(
+            EXISTS {
+                ?manuscript crm:P17i_motivated | crm:P16i_was_used_for ?event .
+                ?event crm:P2_has_type "Former owner" .
+            },
+            "Statement of ownership",
+            "No statement of ownership"
+        ) AS ?ownershipStatus
+    )
+}
+GROUP BY ?decorationStatus ?ownershipStatus
+ORDER BY ?decorationStatus ?ownershipStatus
