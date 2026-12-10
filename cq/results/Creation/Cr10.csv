@@ -2,11 +2,11 @@ originRegion,decorationType,count
 IJssel region,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#pen-flourished-initials,25
 France,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,11
 Klooster Mariënhage (Woensel-Eindhoven),https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,10
-Low Countries,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#pen-flourished-initials,10
+Low Countries ,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#pen-flourished-initials,10
 Eastern Netherlands,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,9
 sine loco,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,9
 IJssel region,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,8
-Low Countries,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,8
+Low Countries ,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,8
 France,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#pen-flourished-initials,7
 Klooster Mariënhage (Woensel-Eindhoven),https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#pen-flourished-initials,7
 North Holland,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#pen-flourished-initials,7
@@ -40,7 +40,7 @@ France,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#drawings,3
 France,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#miniatures,3
 Germany,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,3
 IJssel region,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#historiated-initials,3
-Low Countries,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#border-decoration,3
+Low Countries ,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#border-decoration,3
 North Brabant,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,3
 North Holland,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#border-decoration,3
 North Holland,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,3
@@ -74,7 +74,7 @@ Germany,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#drawings,2
 Groningen,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#pen-flourished-initials,2
 Holland,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#border-decoration,2
 Italy,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,2
-Low Countries,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#miniatures,2
+Low Countries ,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#miniatures,2
 North Brabant,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#pen-flourished-initials,2
 North Brabant,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#penwork,2
 Northern France,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#border-decoration,2
@@ -105,7 +105,6 @@ unknown,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-in
 's-Hertogenbosch; Brethren of the Common Life?,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#penwork,1
 (County of) Flanders,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#border-decoration,1
 (County of) Flanders,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#penwork,1
-Archdiocese of Cambrai,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#cadel-letters,1
 Arnhem,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#border-decoration,1
 Arnhem,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#pen-flourished-initials,1
 Bethlehem Priory (Herent),https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#pen-flourished-initials,1
@@ -165,9 +164,9 @@ Leuven,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#border-decora
 Leuven,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#coats-of-arms,1
 Leuven,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,1
 Leuven,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#pen-flourished-initials,1
-Low Countries,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#drawings,1
-Low Countries,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#historiated-initials,1
-Low Countries,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#penwork,1
+Low Countries ,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#drawings,1
+Low Countries ,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#historiated-initials,1
+Low Countries ,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#penwork,1
 Maastricht,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,1
 Maastricht,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#historiated-initials,1
 Maastricht,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#pen-flourished-initials,1
@@ -209,6 +208,7 @@ Part 3: Northern Netherlands (?) or Rhineland (?),https://skosmos.sd.di.huc.knaw
 Part 3: Northern Netherlands (?) or Rhineland (?),https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#historiated-initials,1
 "Regular monastery Mariaweide, Venlo?",https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,1
 "Regular monastery Mariaweide, Venlo?",https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#pen-flourished-initials,1
+Roman Catholic Archdiocese of Cambrai,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#cadel-letters,1
 Roman Catholic Archdiocese of Cologne,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#border-decoration,1
 Roman Catholic Archdiocese of Cologne,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#decorated-initials,1
 Roman Catholic Archdiocese of Cologne,https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/decoration#miniatures,1

@@ -3,8 +3,14 @@
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
 PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 
+# Ownership mark = person named in the manuscript ("Named in manuscript") as Owner or
+# Dedicatee, in a colophon (role in bf:role, status in crm:P2_has_type) or in the hand
+# description (role in crm:P2_has_type, status in bf:status).
 # Level of decoration = number of distinct decorative elements of the manuscript
 # (0 = no decoration).
 
@@ -25,11 +31,19 @@ WHERE {
             BIND(
                 IF(
                     EXISTS {
-                        ?manuscript crm:P67_refers_to / lrm:R71_has_part /
-                                    lrm:R77_accompanies_or_complements /
-                                    crm:P94i_was_created_by ?colophonCreation .
-                        ?colophonCreation crm:P2_has_type "Named in manuscript" ;
-                                          bf:role ?role .
+                        {
+                            ?manuscript crm:P67_refers_to / lrm:R71_has_part / lrm:R77_accompanies_or_complements /
+                                        crm:P94i_was_created_by ?creation .
+                            ?creation crm:P2_has_type "Named in manuscript" ;
+                                      bf:role ?role .
+                        }
+                        UNION
+                        {
+                            ?manuscript crm:P128i_is_carried_by / tex:TXP4_has_segment / tex:TXP12_has_style /
+                                        crm:P94i_was_created_by ?creation .
+                            ?creation bf:status "Named in manuscript" ;
+                                      crm:P2_has_type ?role .
+                        }
                         FILTER(?role IN ("Owner", "Dedicatee"))
                     },
                     "Ownership marks",

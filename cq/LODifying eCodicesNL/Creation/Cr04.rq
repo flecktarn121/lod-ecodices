@@ -2,16 +2,25 @@
 
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
 PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 
-# Original owners or patrons = people named in a colophon as Owner or Dedicatee.
+# Original owners or patrons = people mentioned as Owner or Dedicatee (any status) in a
+# colophon (role in bf:role) or in the hand description (role in crm:P2_has_type).
 
 SELECT (COUNT(DISTINCT ?manuscript) AS ?count)
 WHERE {
-    ?manuscript crm:P67_refers_to / lrm:R71_has_part /
-                lrm:R77_accompanies_or_complements /
-                crm:P94i_was_created_by ?colophonCreation .
-    ?colophonCreation bf:role ?role ;
-                      crm:P14_carried_out_by ?person .
+    {
+        ?manuscript crm:P67_refers_to / lrm:R71_has_part / lrm:R77_accompanies_or_complements /
+                    crm:P94i_was_created_by ?creation .
+        ?creation bf:role ?role .
+    }
+    UNION
+    {
+        ?manuscript crm:P128i_is_carried_by / tex:TXP4_has_segment / tex:TXP12_has_style /
+                    crm:P94i_was_created_by ?creation .
+        ?creation crm:P2_has_type ?role .
+    }
+    ?creation crm:P14_carried_out_by ?person .
     FILTER(?role IN ("Owner", "Dedicatee"))
 }

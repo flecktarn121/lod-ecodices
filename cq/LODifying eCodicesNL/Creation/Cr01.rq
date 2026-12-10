@@ -35,6 +35,16 @@ WHERE {
     }
     UNION
     {
+        # People in the hand description (owners are not makers)
+        ?manuscript crm:P128i_is_carried_by / tex:TXP4_has_segment / tex:TXP12_has_style /
+                    crm:P94i_was_created_by ?event .
+        ?event crm:P14_carried_out_by ?person .
+        OPTIONAL { ?event crm:P2_has_type ?handRole . }
+        FILTER(!BOUND(?handRole) || ?handRole != "Owner")
+        BIND(CONCAT(COALESCE(?handRole, "Unknown"), " (hand)") AS ?role)
+    }
+    UNION
+    {
         ?manuscript crm:P128i_is_carried_by / tex:TXP4_has_segment / crm:P65_shows_visual_item /
                     crm:P94i_was_created_by ?event .
         ?event crm:P14_carried_out_by ?person .

@@ -1,0 +1,29 @@
+location,locationLabel,placeId,count
+https://ecodices.nl/locations/France,France,http://www.wikidata.org/entity/Q142,23
+https://ecodices.nl/locations/Germany,Germany,http://www.wikidata.org/entity/Q183,13
+https://ecodices.nl/locations/Italy,Italy,http://www.wikidata.org/entity/Q38,6
+https://ecodices.nl/locations/Northern+France,Northern France,http://www.wikidata.org/entity/Q14201393,4
+https://ecodices.nl/locations/Prince+Bishopric+of+Utrecht,Prince-Bishopric of Utrecht,http://www.wikidata.org/entity/Q707767,4
+https://ecodices.nl/locations/Ile+de+France,Île-de-France,http://www.wikidata.org/entity/Q13917,3
+https://ecodices.nl/locations/Tours,Tours,http://www.wikidata.org/entity/Q288,3
+https://ecodices.nl/locations/Paris,Paris,http://www.wikidata.org/entity/Q90,3
+https://ecodices.nl/locations/Brabant,Brabant,http://www.wikidata.org/entity/Q3051218,2
+https://ecodices.nl/locations/Southern+France,Southern France,http://www.wikidata.org/entity/Q1237299,2
+https://ecodices.nl/locations/England,England,http://www.wikidata.org/entity/Q21,2
+https://ecodices.nl/locations/Arnstein+Abbey,Arnstein Abbey,http://www.wikidata.org/entity/Q880223,1
+https://ecodices.nl/locations/Southern+Germany,Southern Germany,http://www.wikidata.org/entity/Q46519,1
+https://ecodices.nl/locations/Xanten,Xanten,http://www.wikidata.org/entity/Q162890,1
+https://ecodices.nl/locations/Roman+Catholic+Archdiocese+of+Cologne,Roman Catholic Archdiocese of Cologne,http://www.wikidata.org/entity/Q11805,1
+https://ecodices.nl/locations/Upper+Guelders,Upper Guelders,http://www.wikidata.org/entity/Q572284,1
+https://ecodices.nl/locations/Roman+Catholic+Archdiocese+of+Cambrai,Roman Catholic Archdiocese of Cambrai,http://www.wikidata.org/entity/Q1364285,1
+https://ecodices.nl/locations/Nuremberg,Nuremberg,http://www.wikidata.org/entity/Q2090,1
+https://ecodices.nl/locations/Kempten+Allgau,Kempten (Allgäu),http://www.wikidata.org/entity/Q3994,1
+https://ecodices.nl/locations/Wesel,Wesel,http://www.wikidata.org/entity/Q4011,1
+https://ecodices.nl/manuscripts/4710#Origin_0-Place,"Padua, Northern Italy ",https://www.wikidata.org/wiki/Q617,1
+https://ecodices.nl/locations/Duchy+of+Guelders,Duchy of Guelders,http://www.wikidata.org/entity/Q152420,1
+https://ecodices.nl/locations/Wurzburg,Würzburg,http://www.wikidata.org/entity/Q2999,1
+https://ecodices.nl/locations/Birgittinessenklooster+Marienwater,Birgittinessenklooster Mariënwater,http://www.wikidata.org/entity/Q107761518,1
+https://ecodices.nl/locations/Turin,Turin,http://www.wikidata.org/entity/Q495,1
+https://ecodices.nl/locations/Bourges,Bourges,http://www.wikidata.org/entity/Q132404,1
+https://ecodices.nl/locations/Saxony,Saxony,http://www.wikidata.org/entity/Q156199,1
+https://ecodices.nl/locations/Spoleto,Spoleto,http://www.wikidata.org/entity/Q20571,1

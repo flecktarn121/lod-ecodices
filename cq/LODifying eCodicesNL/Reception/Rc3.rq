@@ -5,48 +5,58 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 
-SELECT ?location ?locationLabel ?placeId
-       (COUNT(DISTINCT ?manuscript) AS ?count)
+SELECT ?location ?locationLabel ?placeId (COUNT(DISTINCT ?manuscript) AS ?count)
 WHERE {
-    ?manuscript rdfs:label ?title;
-                crm:P92i_was_brought_into_existence_by ?origin.
+    # Only locations linked to Wikidata (the others cannot be checked), excluding "sine loco"
+    ?manuscript crm:P92i_was_brought_into_existence_by / crm:P9_consists_of / crm:P7_took_place_at ?location .
+    ?location rdfs:seeAlso ?placeId .
+    FILTER(REGEX(STR(?placeId), "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
+    FILTER(REPLACE(STR(?placeId), "^.*/", "") != "Q11254169")
+    OPTIONAL { ?location rdfs:label ?locationLabel . }
 
-    ?origin crm:P9_consists_of ?originPart.
-    ?originPart crm:P7_took_place_at ?location.
-
-    OPTIONAL { ?location rdfs:label ?locationLabel. }
-    OPTIONAL { ?location rdfs:seeAlso ?placeId. }
-
-    FILTER NOT EXISTS {
-        BIND(STR(?placeId) AS ?placeIdStr)
-
-        SERVICE <https://query.wikidata.org/sparql> {
-            VALUES ?lowCountry { wd:Q55 wd:Q31 wd:Q32 wd:Q476033 }
-
-            {
-                FILTER(REGEX(?placeIdStr,
-                    "^https?://(www\\.)?(wikidata\\.org/(entity|wiki)|www\\.wikidata\\.org/entity)/"))
-                BIND(
-                    IRI(REPLACE(?placeIdStr,
-                        "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/",
-                        "http://www.wikidata.org/entity/"))
-                    AS ?wikidataPlace)
-
+    OPTIONAL {
+        {
+            SELECT DISTINCT ?location WHERE {
                 {
-                    ?wikidataPlace wdt:P17 ?lowCountry.
+                    SELECT DISTINCT ?location ?wd WHERE {
+                        [] crm:P92i_was_brought_into_existence_by / crm:P9_consists_of / crm:P7_took_place_at ?location .
+                        ?location rdfs:seeAlso ?link .
+                        FILTER(REGEX(STR(?link), "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
+                        BIND(IRI(CONCAT("http://www.wikidata.org/entity/", REPLACE(STR(?link), "^.*/", ""))) AS ?wd)
+                    }
                 }
-                UNION
                 {
-                    ?wikidataPlace wdt:P131+ ?parent.
-                    ?parent wdt:P17 ?lowCountry.
-                }
-                UNION
-                {
-                    FILTER(?wikidataPlace = ?lowCountry)
+                    SELECT DISTINCT ?wd WHERE {
+                        {
+                            SELECT DISTINCT ?wd WHERE {
+                                [] crm:P92i_was_brought_into_existence_by / crm:P9_consists_of /
+                                   crm:P7_took_place_at / rdfs:seeAlso ?link .
+                                FILTER(REGEX(STR(?link), "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
+                                BIND(IRI(CONCAT("http://www.wikidata.org/entity/", REPLACE(STR(?link), "^.*/", ""))) AS ?wd)
+                            }
+                        }
+                        SERVICE <https://query.wikidata.org/sparql> {
+                            VALUES ?lowCountry { wd:Q55 wd:Q29999 wd:Q31 wd:Q32 wd:Q1031430 }
+                            {
+                                ?wd wdt:P17 ?lowCountry .
+                            }
+                            UNION
+                            {
+                                FILTER NOT EXISTS { ?wd wdt:P17 [] }
+                                ?wd wdt:P131+ / wdt:P17 ?lowCountry .
+                            }
+                            UNION
+                            {
+                                ?wd wdt:P361* wd:Q476033 .
+                            }
+                        }
+                    }
                 }
             }
         }
+        BIND(true AS ?isLowCountry)
     }
+    FILTER(!BOUND(?isLowCountry))
 }
 GROUP BY ?location ?locationLabel ?placeId
 ORDER BY DESC(?count)
