@@ -1,0 +1,241 @@
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
+PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Statistics of the knowledge graph, one row per statistic.
+# FROM <http://www.ontotext.com/explicit> (GraphDB) counts only the explicit triples,
+# leaving out the ones inferred from the RDFS/OWL schemas.
+# Note: in RDFS rdfs:isDefinedBy is a subproperty of rdfs:seeAlso, so with inference the
+# bibliography links would also appear as rdfs:seeAlso; here both are counted explicitly.
+# Triples per section are counted by the IRI of their subject (manuscript nodes are
+# named <manuscript>#PhysDesc..., #ManuscriptDescription..., #Origin..., etc.).
+
+SELECT ?section ?statistic ?value
+FROM <http://www.ontotext.com/explicit>
+WHERE {
+    {
+        SELECT ("1. General" AS ?section) ("Triples" AS ?statistic) (COUNT(*) AS ?value) (1 AS ?order)
+        WHERE { ?s ?p ?o }
+    }
+    UNION
+    {
+        SELECT ("1. General" AS ?section) ("Distinct nodes (subjects)" AS ?statistic) (COUNT(DISTINCT ?s) AS ?value) (2 AS ?order)
+        WHERE { ?s ?p ?o }
+    }
+    UNION
+    {
+        SELECT ("1. General" AS ?section) ("Distinct properties" AS ?statistic) (COUNT(DISTINCT ?p) AS ?value) (3 AS ?order)
+        WHERE { ?s ?p ?o }
+    }
+    UNION
+    {
+        SELECT ("1. General" AS ?section) ("Distinct classes" AS ?statistic) (COUNT(DISTINCT ?c) AS ?value) (4 AS ?order)
+        WHERE { ?s a ?c }
+    }
+    UNION
+    {
+        SELECT ("1. General" AS ?section) ("Manuscripts" AS ?statistic) (COUNT(DISTINCT ?m) AS ?value) (5 AS ?order)
+        WHERE { ?m a crm:E31_Document }
+    }
+    UNION
+    {
+        SELECT ("1. General" AS ?section) ("Average triples per manuscript" AS ?statistic)
+               (ROUND(?manuscriptTriples / ?manuscripts) AS ?value) (6 AS ?order)
+        WHERE {
+            { SELECT (COUNT(*) AS ?manuscriptTriples) WHERE { ?s ?p ?o . FILTER(STRSTARTS(STR(?s), "https://ecodices.nl/manuscripts/")) } }
+            { SELECT (COUNT(DISTINCT ?m) AS ?manuscripts) WHERE { ?m a crm:E31_Document } }
+        }
+    }
+    UNION
+    {
+        SELECT ("1. General" AS ?section) ("Persons and actors (with a name or an external link)" AS ?statistic)
+               (COUNT(DISTINCT ?x) AS ?value) (7 AS ?order)
+        WHERE {
+            { ?x a crm:E21_Person } UNION { ?x a crm:E39_Actor }
+            FILTER EXISTS { ?x rdfs:label | rdfs:seeAlso [] }
+        }
+    }
+    UNION
+    {
+        SELECT ("1. General" AS ?section) ("Places" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (8 AS ?order)
+        WHERE { [] crm:P7_took_place_at ?x }
+    }
+
+    # 2. Content (texts, genres, languages, authorship)
+    UNION
+    {
+        SELECT ("2. Content" AS ?section) ("Triples" AS ?statistic) (COUNT(*) AS ?value) (10 AS ?order)
+        WHERE { ?s ?p ?o . FILTER(CONTAINS(STR(?s), "#ManuscriptDescription")) }
+    }
+    UNION
+    {
+        SELECT ("2. Content" AS ?section) ("Texts (items)" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (11 AS ?order)
+        WHERE { ?x a lrm:F5_Item }
+    }
+    UNION
+    {
+        SELECT ("2. Content" AS ?section) ("Distinct genres" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (12 AS ?order)
+        WHERE { [] a lrm:F5_Item ; crm:P2_has_type ?x }
+    }
+    UNION
+    {
+        SELECT ("2. Content" AS ?section) ("Distinct languages" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (13 AS ?order)
+        WHERE { [] crm:P72_has_language ?x }
+    }
+    UNION
+    {
+        SELECT ("2. Content" AS ?section) ("Authorship, translation and colophon statements" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (14 AS ?order)
+        WHERE {
+            [] lrm:R28i_was_produced_by | crm:P108i_was_produced_by |
+               (lrm:R77_accompanies_or_complements / crm:P94i_was_created_by) ?x
+        }
+    }
+
+    # 3. Physical description
+    UNION
+    {
+        SELECT ("3. Physical description" AS ?section) ("Triples" AS ?statistic) (COUNT(*) AS ?value) (20 AS ?order)
+        WHERE { ?s ?p ?o . FILTER(CONTAINS(STR(?s), "#PhysDesc")) }
+    }
+    UNION
+    {
+        SELECT ("3. Physical description" AS ?section) ("Codicological units (parts)" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (21 AS ?order)
+        WHERE { ?x a tex:TX7_Written_Text_Segment }
+    }
+    UNION
+    {
+        SELECT ("3. Physical description" AS ?section) ("Measurements (dimensions, leaves, loci)" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (22 AS ?order)
+        WHERE { ?x a crm:E54_Dimension }
+    }
+    UNION
+    {
+        SELECT ("3. Physical description" AS ?section) ("Material descriptions" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (23 AS ?order)
+        WHERE { [] crm:P39_measured ?x }
+    }
+    UNION
+    {
+        SELECT ("3. Physical description" AS ?section) ("Hands (script descriptions)" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (24 AS ?order)
+        WHERE { [] tex:TXP12_has_style ?x }
+    }
+    UNION
+    {
+        SELECT ("3. Physical description" AS ?section) ("Decorative elements" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (25 AS ?order)
+        WHERE { [] crm:P106_is_composed_of ?x }
+    }
+    UNION
+    {
+        SELECT ("3. Physical description" AS ?section) ("Bindings" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (26 AS ?order)
+        WHERE { [] crm:P198i_is_held_or_supported_by ?x }
+    }
+
+    # 4. Origin
+    UNION
+    {
+        SELECT ("4. Origin" AS ?section) ("Triples" AS ?statistic) (COUNT(*) AS ?value) (30 AS ?order)
+        WHERE { ?s ?p ?o . FILTER(CONTAINS(STR(?s), "#Origin")) }
+    }
+    UNION
+    {
+        SELECT ("4. Origin" AS ?section) ("Manuscripts with a place of origin" AS ?statistic) (COUNT(DISTINCT ?m) AS ?value) (31 AS ?order)
+        WHERE { ?m crm:P92i_was_brought_into_existence_by / crm:P9_consists_of / crm:P7_took_place_at [] }
+    }
+    UNION
+    {
+        SELECT ("4. Origin" AS ?section) ("Manuscripts with a date of origin" AS ?statistic) (COUNT(DISTINCT ?m) AS ?value) (32 AS ?order)
+        WHERE {
+            ?m crm:P92i_was_brought_into_existence_by / crm:P9_consists_of ?part .
+            ?part crm:P4_has_time-span | crm:P183i_starts_after_the_end_of | crm:P183_ends_before_the_start_of [] .
+        }
+    }
+
+    # 5. Reception (owners and users of the manuscripts)
+    UNION
+    {
+        SELECT ("5. Reception (owners and users)" AS ?section) ("Triples" AS ?statistic) (COUNT(*) AS ?value) (40 AS ?order)
+        WHERE { ?s ?p ?o . FILTER(CONTAINS(STR(?s), "#Provenance") || CONTAINS(STR(?s), "#Acquisition")) }
+    }
+    UNION
+    {
+        SELECT ("5. Reception (owners and users)" AS ?section) ("Provenance events" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (41 AS ?order)
+        WHERE { ?x a crm:E10_Transfer_of_Custody }
+    }
+    UNION
+    {
+        SELECT ("5. Reception (owners and users)" AS ?section) ("Acquisition events" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (42 AS ?order)
+        WHERE { ?x a crm:E8_Acquisition }
+    }
+    UNION
+    {
+        SELECT ("5. Reception (owners and users)" AS ?section) ("Identified owners, buyers and annotators" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (43 AS ?order)
+        WHERE {
+            [] crm:P29_custody_received_by | crm:P22_transferred_title_to ?x .
+            FILTER EXISTS { ?x rdfs:label | rdfs:seeAlso [] }
+        }
+    }
+
+    # 6. Links to external sources
+    UNION
+    {
+        SELECT ("6. External links" AS ?section) ("Links to external resources (all)" AS ?statistic) (COUNT(*) AS ?value) (50 AS ?order)
+        WHERE {
+            { ?s rdfs:seeAlso | rdfs:isDefinedBy ?o }
+            UNION
+            { ?s ?p ?o . FILTER(isIRI(?o) && STRSTARTS(STR(?o), "https://skosmos.sd.di.huc.knaw.nl/")) }
+        }
+    }
+    UNION
+    {
+        SELECT ("6. External links" AS ?section) (CONCAT("Links to ", ?source) AS ?statistic) (COUNT(*) AS ?value) (MIN(?sourceOrder) AS ?order)
+        WHERE {
+            # rdfs:seeAlso: persons, places, texts, licences; rdfs:isDefinedBy: bibliography
+            ?s rdfs:seeAlso | rdfs:isDefinedBy ?o .
+            BIND(LCASE(STR(?o)) AS ?url)
+            BIND(
+                IF(CONTAINS(?url, "wikidata.org"), "Wikidata",
+                IF(CONTAINS(?url, "viaf.org"), "VIAF",
+                IF(CONTAINS(?url, "isni"), "ISNI",
+                IF(CONTAINS(?url, "rkd.nl"), "RKD",
+                IF(CONTAINS(?url, "biblissima"), "Biblissima",
+                IF(CONTAINS(?url, "bibliotheken.nl"), "KB (National Library of the Netherlands)",
+                IF(CONTAINS(?url, "contentdm") || CONTAINS(?url, "athenaeumcollecties") ||
+                   CONTAINS(?url, "tresoar") || CONTAINS(?url, "adlibhosting"), "digital library collections",
+                IF(CONTAINS(?url, "creativecommons.org"), "Creative Commons (licences)",
+                "other sources (Zotero...)")))))))) AS ?source)
+            BIND(
+                IF(?source = "Wikidata", 51, IF(?source = "VIAF", 52, IF(?source = "ISNI", 53,
+                IF(?source = "RKD", 54, IF(?source = "Biblissima", 55, IF(STRSTARTS(?source, "KB"), 56,
+                IF(STRSTARTS(?source, "digital"), 57, IF(STRSTARTS(?source, "Creative"), 58, 59)))))))) AS ?sourceOrder)
+        }
+        GROUP BY ?source
+    }
+    UNION
+    {
+        SELECT ("6. External links" AS ?section) ("Links to skosmos vocabularies (genres, languages, materials...)" AS ?statistic) (COUNT(*) AS ?value) (59.5 AS ?order)
+        WHERE { ?s ?p ?o . FILTER(isIRI(?o) && STRSTARTS(STR(?o), "https://skosmos.sd.di.huc.knaw.nl/")) }
+    }
+    UNION
+    {
+        SELECT ("6. External links" AS ?section) ("Persons and actors linked to Wikidata or VIAF" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (60 AS ?order)
+        WHERE {
+            { ?x a crm:E21_Person } UNION { ?x a crm:E39_Actor }
+            ?x rdfs:seeAlso ?o .
+            FILTER(CONTAINS(STR(?o), "wikidata.org") || CONTAINS(STR(?o), "viaf.org"))
+        }
+    }
+    UNION
+    {
+        SELECT ("6. External links" AS ?section) ("Places linked to Wikidata" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (61 AS ?order)
+        WHERE {
+            [] crm:P7_took_place_at ?x .
+            ?x rdfs:seeAlso ?o .
+            FILTER(CONTAINS(STR(?o), "wikidata.org"))
+        }
+    }
+    UNION
+    {
+        SELECT ("6. External links" AS ?section) ("Texts linked to external sources" AS ?statistic) (COUNT(DISTINCT ?x) AS ?value) (62 AS ?order)
+        WHERE { ?x a lrm:F5_Item ; rdfs:seeAlso [] }
+    }
+}
+ORDER BY ?order
