@@ -1,0 +1,26 @@
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Federation test with Wikidata: takes 5 origin locations from the local KG
+# and asks Wikidata for their English label.
+# - Rows with ?wikidataLabel: federation works and local values reach the SERVICE.
+# - No rows / error 429 or 502: Wikidata is unreachable or rate limiting.
+
+SELECT ?location ?localLabel ?wd ?wikidataLabel
+WHERE {
+    {
+        SELECT DISTINCT ?location ?localLabel ?wd WHERE {
+            [] crm:P7_took_place_at ?location .
+            ?location rdfs:seeAlso ?link .
+            OPTIONAL { ?location rdfs:label ?localLabel . }
+            FILTER(REGEX(STR(?link), "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
+            BIND(IRI(CONCAT("http://www.wikidata.org/entity/", REPLACE(STR(?link), "^.*/", ""))) AS ?wd)
+        }
+        LIMIT 5
+    }
+
+    SERVICE <https://query.wikidata.org/sparql> {
+        ?wd rdfs:label ?wikidataLabel .
+        FILTER(LANG(?wikidataLabel) = "en")
+    }
+}
