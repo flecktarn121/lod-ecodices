@@ -1,10 +1,10 @@
 # Competency questions
 
 ## Creation:
-- [ ] **Cr01**: Which people were involved in the making of the manuscript and how were they related to each other/where were they?
+- [X] **Cr01**: Which people were involved in the making of the manuscript and how were they related to each other/where were they?
 - [X] **Cr02**: How many manuscripts have data about their scribes?
 - [X] **Cr03**: How many manuscripts have data about their illuminators?
-- [ ] **Cr04**: How many manuscripts have data about their original owners or patrons?
+- [X] **Cr04**: How many manuscripts have data about their original owners or patrons?
 - [X] **Cr05**: How many manuscripts survive in their original bindings?
 - [X] **Cr06**: What proportion of manuscripts were decorated or not decorated?
 - [X] **Cr07**: Which decoration elements occur in combination with each other?
@@ -13,13 +13,13 @@
 - [X] **Cr10**: How are the decoration elements distributed over different regions?
 
 ## Origin
-- [X]**Or01**: How many manuscripts were produced in the low countries vs other countries? 
-- [X]**Or02**: How many of the manuscripts produced in the low countries are Dutch? 
-- [X]**Or03**: How many of the manuscripts produced in the low countries are Latin?
-- [X]**Or04**: How many of the manuscripts produced in the low countries are in other vernacular languages?
-- [X]**Or05**: How does the language of the manuscript correspond to the associated genre?
-- [X]**Or06**: Is there a relation between the quality of the parchment and the genre? 
-- [X]**Or07**: Is there a relation between the quality of the parchment and the creation period?
+- [X] **Or01**: How many manuscripts were produced in the low countries vs other countries? 
+- [X] **Or02**: How many of the manuscripts produced in the low countries are Dutch? 
+- [X] **Or03**: How many of the manuscripts produced in the low countries are Latin?
+- [X] **Or04**: How many of the manuscripts produced in the low countries are in other vernacular languages?
+- [X] **Or05**: How does the language of the manuscript correspond to the associated genre?
+- [X] **Or06**: Is there a relation between the quality of the parchment and the genre? 
+- [X] **Or07**: Is there a relation between the quality of the parchment and the creation period?
 
 ## Makers
 - [X] **Mk01**: What is the gender distribution across the different creator roles in the low countries and other countries?
