@@ -230,7 +230,7 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
     rdfs:seeAlso IRI*;
     crm:P3_has_note xsd:string?; 
     crm:P29_custody_received_by (@:Actor OR @:Person)*;
-    crm:P2_has_type ["Former owner" "Annotator" "Auctioneer" "Unknown"]?;
+    crm:P2_has_type ["Former owner" "Annotator" "Auctioneer" "Book seller" "Unknown"]?;
 }
 
 :Acquisition {
@@ -238,7 +238,7 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
     rdfs:seeAlso IRI*;
     crm:P3_has_note xsd:string?;
     crm:P22_transferred_title_to (@:Actor OR @:Person)*;
-    crm:P2_has_type ["Former owner" "Annotator" "Auctioneer" "Unknown"]?;
+    crm:P2_has_type ["Former owner" "Annotator" "Auctioneer" "Book seller" "Unknown"]?;
 }
 
 :Licence {

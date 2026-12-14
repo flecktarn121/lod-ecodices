@@ -1,14 +1,20 @@
 region,role,genderName,count
+Low Countries,Acquisition: Annotator,male,1
 Low Countries,Acquisition: Auctioneer,male,1
-Low Countries,Acquisition: Former owner,unknown,16
+Low Countries,Acquisition: Auctioneer,unknown,1
+Low Countries,Acquisition: Book seller,unknown,19
+Low Countries,Acquisition: Book seller,male,4
+Low Countries,Acquisition: Former owner,unknown,19
 Low Countries,Acquisition: Former owner,male,10
+Low Countries,Acquisition: Unknown,unknown,1
 Low Countries,Acquisition: unspecified,unknown,2
 Low Countries,Acquisition: unspecified,male,1
 Low Countries,Provenance: Former owner,male,8
 Low Countries,Provenance: Former owner,unknown,2
 Low Countries,Provenance: unspecified,unknown,4
 Low Countries,Provenance: unspecified,male,1
-Other countries,Acquisition: Former owner,unknown,18
+Other countries,Acquisition: Book seller,unknown,1
+Other countries,Acquisition: Former owner,unknown,20
 Other countries,Acquisition: Former owner,male,8
 Other countries,Acquisition: unspecified,unknown,5
 Other countries,Acquisition: unspecified,male,2
