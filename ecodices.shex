@@ -175,7 +175,7 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
     a [crm:E36_Visual_Item];
     crm:P3_has_note xsd:string?; #Een samenvatting van de decoratie-elementen in beknopte tekst.
     crm:P106_is_composed_of @:DecorativeElement*;
-    crm:P94i_was_created_by @:Embellishment*;
+    crm:P94i_was_created_by @:DecorationCreation*;
 }
 
 :DecorativeElement {
@@ -185,7 +185,7 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
     crm:P43_has_dimension @:Locus*;
 }
 
-:Embellishment {
+:DecorationCreation {
     a [crm:E65_Creation];
     crm:P2_has_type ["Illuminator" "Penwork decorator" "Unkown"]?;
     crm:P14_carried_out_by @:Person;  
