@@ -1,4 +1,4 @@
-PREFIX : <http://example.org/ontology#>
+PREFIX : <http://ecodices.nl/>
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>
 PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>

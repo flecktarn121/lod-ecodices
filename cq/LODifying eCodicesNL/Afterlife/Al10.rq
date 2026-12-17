@@ -1,4 +1,4 @@
-#Rc06: Which persons and places can be identified in the reception history of a manuscript (owners, annotators, buyers, collectors), and what types of social networks become visible when these data are connected?
+#Al10: Which persons and places can be identified in the reception history of a manuscript (owners, annotators, buyers, collectors), and what types of social networks become visible when these data are connected?
 
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>

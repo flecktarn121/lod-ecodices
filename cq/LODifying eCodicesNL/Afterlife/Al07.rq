@@ -1,34 +1,30 @@
-#Or01: How many manuscripts were produced in the Low Countries vs other countries?
+#Al07: How many manuscripts were produced elsewhere that ended up in Dutch collections?
 
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 
-SELECT ?originPlace (COUNT(DISTINCT ?manuscript) AS ?count)
+SELECT ?location ?locationLabel ?placeId (COUNT(DISTINCT ?manuscript) AS ?count)
 WHERE {
-    # 1. Manuscripts with an origin
-    {
-        SELECT DISTINCT ?manuscript WHERE {
-            ?manuscript crm:P92i_was_brought_into_existence_by / crm:P9_consists_of [] .
-        }
-    }
+    # Only locations linked to Wikidata (the others cannot be checked), excluding "sine loco"
+    ?manuscript crm:P92i_was_brought_into_existence_by / crm:P9_consists_of / crm:P7_took_place_at ?location .
+    ?location rdfs:seeAlso ?placeId .
+    FILTER(REGEX(STR(?placeId), "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
+    FILTER(REPLACE(STR(?placeId), "^.*/", "") != "Q11254169")
+    OPTIONAL { ?location rdfs:label ?locationLabel . }
 
-    # 2. Manuscripts with at least one origin location in the Low Countries
     OPTIONAL {
         {
-            SELECT DISTINCT ?manuscript WHERE {
-                # 2a. Manuscript -> Wikidata ID of each origin location
+            SELECT DISTINCT ?location WHERE {
                 {
-                    SELECT DISTINCT ?manuscript ?wd WHERE {
-                        ?manuscript crm:P92i_was_brought_into_existence_by / crm:P9_consists_of /
-                                    crm:P7_took_place_at / rdfs:seeAlso ?link .
+                    SELECT DISTINCT ?location ?wd WHERE {
+                        [] crm:P92i_was_brought_into_existence_by / crm:P9_consists_of / crm:P7_took_place_at ?location .
+                        ?location rdfs:seeAlso ?link .
                         FILTER(REGEX(STR(?link), "^https?://(www\\.)?wikidata\\.org/(entity|wiki)/Q[0-9]+$"))
                         BIND(IRI(CONCAT("http://www.wikidata.org/entity/", REPLACE(STR(?link), "^.*/", ""))) AS ?wd)
                     }
                 }
-
-                # 2b. Wikidata IDs that are in the Low Countries
                 {
                     SELECT DISTINCT ?wd WHERE {
                         {
@@ -60,8 +56,7 @@ WHERE {
         }
         BIND(true AS ?isLowCountry)
     }
-
-    BIND(IF(BOUND(?isLowCountry), "Low Countries", "Other countries") AS ?originPlace)
+    FILTER(!BOUND(?isLowCountry))
 }
-GROUP BY ?originPlace
-ORDER BY ?originPlace
+GROUP BY ?location ?locationLabel ?placeId
+ORDER BY DESC(?count)

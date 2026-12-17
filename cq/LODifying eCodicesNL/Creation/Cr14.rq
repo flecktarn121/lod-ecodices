@@ -1,4 +1,4 @@
-#Or03: How many of the manuscripts produced in the low countries are Latin?
+#Cr14: How many of the manuscripts produced in the low countries are in other vernacular languages?
 
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
@@ -8,7 +8,8 @@ PREFIX skosmos-language: <https://skosmos.sd.di.huc.knaw.nl/ecodicesvocabs/langu
 
 SELECT (COUNT(DISTINCT ?manuscript) AS ?count)
 WHERE {
-    ?manuscript crm:P67_refers_to / crm:P72_has_language skosmos-language:latin .
+    ?manuscript crm:P67_refers_to / crm:P72_has_language ?language .
+    FILTER(?language NOT IN (skosmos-language:dutch, skosmos-language:latin))
 
     {
         SELECT DISTINCT ?manuscript ?wd WHERE {

@@ -1,4 +1,4 @@
-#Rc04: What proportion of manuscripts bought by professional collectors were decorated or not decorated?
+#Al08: What proportion of manuscripts bought by professional collectors were decorated or not decorated?
 
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX tex: <http://www.cidoc-crm.org/extensions/crmtex/>

@@ -1,4 +1,4 @@
-#Mk01: What is the gender distribution across the different creator roles in the low countries and other countries?
+#Cr18: What is the gender distribution across the different creator roles in the low countries and other countries?
 
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
@@ -8,7 +8,7 @@ PREFIX bf: <http://id.loc.gov/ontologies/bibframe/>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 
-# Low Countries check as in Origin/Or01.rq; gender (wdt:P21) from Wikidata via a
+# Low Countries check as in Creation/Cr11.rq; gender (wdt:P21) from Wikidata via a
 # direct Wikidata link or VIAF (wdt:P214), as in queries/authors.rq. People without
 # a link or without P21 are counted as "unknown". Only manuscripts with an origin.
 

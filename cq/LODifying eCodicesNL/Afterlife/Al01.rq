@@ -1,4 +1,4 @@
-#Ow01: How many manuscripts have ownership marks?
+#Al01: How many manuscripts have ownership marks?
 
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX lrm: <http://iflastandards.info/ns/lrm/lrmoo/>
